@@ -16,6 +16,7 @@
       --violet: #a855f7;
       --pink: #ec4899;
       --emerald: #10b981;
+      --amber: #f59e0b;
     }
 
     * { box-sizing: border-box; }
@@ -44,16 +45,34 @@
       margin-bottom: 14px;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     .brand h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       color: var(--cyan);
+      line-height: 1.1;
     }
 
     .brand p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
     .toolbar {
@@ -101,18 +120,19 @@
     }
 
     .tab {
-      padding: 9px 14px;
+      padding: 9px 13px;
       border-radius: 12px;
       background: var(--panel);
       border: 1px solid var(--line);
       font-weight: 700;
       white-space: nowrap;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .tab.active {
       border-color: var(--cyan);
       color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
     }
 
     .panel { display: none; }
@@ -120,7 +140,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 10px;
     }
 
@@ -137,11 +157,55 @@
       font-size: 1rem;
     }
 
+    /* ステータス上部: レーダーチャート & 人体シルエット */
+    .visual-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .visual-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      width: 100%;
+      color: var(--cyan);
+    }
+
     .part-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .part-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .part-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 1rem;
+      flex-shrink: 0;
     }
 
     .lv-badge { font-weight: 800; color: var(--cyan); }
@@ -159,7 +223,18 @@
       background: linear-gradient(90deg, var(--cyan), var(--violet));
     }
 
-    .muted { color: var(--muted); font-size: 0.82rem; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    .rm-pill {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
 
     .quest-item {
       background: var(--panel-2);
@@ -175,13 +250,14 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .sets { display: grid; gap: 8px; }
 
     .set-row {
       display: grid;
-      grid-template-columns: 56px 1fr 1fr 68px;
+      grid-template-columns: 52px 1fr 1fr 64px;
       gap: 6px;
       align-items: center;
     }
@@ -213,6 +289,75 @@
       background: var(--panel-2);
       border: 1px solid var(--line);
       margin-bottom: 8px;
+    }
+
+    /* カレンダー */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box .num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 4px 0;
+      font-weight: 700;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      border: 1px solid transparent;
+    }
+
+    .cal-day.empty { background: transparent; }
+    .cal-day.today { border-color: var(--cyan); }
+    .cal-day.active-day {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(56, 189, 248, 0.25));
+      border-color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .cal-mark {
+      font-size: 0.72rem;
+      line-height: 1;
+      margin-top: 2px;
     }
 
     .toast {
@@ -268,8 +413,15 @@
 
     <header>
       <div class="brand">
-        <h1>GYM RPG</h1>
-        <p>総ボリュームで部位育成・自動メニュー・基準重量更新</p>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#04101c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>
+          </svg>
+        </div>
+        <div>
+          <h1>GYM RPG</h1>
+          <p>部位育成・推定1RM・レーダーチャート・カレンダー</p>
+        </div>
       </div>
       <div class="toolbar">
         <select id="gymSelect" title="ジム切替"></select>
@@ -280,10 +432,12 @@
     <nav class="tabs">
       <button class="tab active" data-tab="quest" type="button">今日のクエスト</button>
       <button class="tab" data-tab="status" type="button">部位ステータス</button>
+      <button class="tab" data-tab="calendar" type="button">カレンダー</button>
       <button class="tab" data-tab="gyms" type="button">ジム・マシン</button>
       <button class="tab" data-tab="history" type="button">履歴・保存</button>
     </nav>
 
+    <!-- 今日のクエスト -->
     <section id="tab-quest" class="panel active">
       <div class="card">
         <div class="row-inline">
@@ -301,14 +455,54 @@
           <span class="muted" id="volumePreview">予定総ボリューム: 0 kg</span>
         </div>
         <div id="questList"></div>
-        <button class="btn-success" id="completeBtn" type="button">完了（EXP付与＆重量更新）</button>
+        <button class="btn-success" id="completeBtn" type="button">完了（EXP付与＆重量・1RM更新）</button>
       </div>
     </section>
 
+    <!-- 部位ステータス -->
     <section id="tab-status" class="panel">
+      <div class="visual-row">
+        <div class="visual-box">
+          <h3>📊 部位バランス（レーダーチャート）</h3>
+          <div id="radarWrap"></div>
+        </div>
+        <div class="visual-box">
+          <h3>💪 育成シルエット（Lvが高いほど発光）</h3>
+          <div id="bodyMapWrap"></div>
+        </div>
+      </div>
       <div class="grid-2" id="partsGrid"></div>
     </section>
 
+    <!-- カレンダー -->
+    <section id="tab-calendar" class="panel">
+      <div class="card">
+        <div class="stats-bar">
+          <div class="stat-box">
+            <div class="num" id="statStreak">0日</div>
+            <div class="muted">連続記録</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="statMonthDays">0日</div>
+            <div class="muted">今月の日数</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="statTotalDays">0日</div>
+            <div class="muted">累計日数</div>
+          </div>
+        </div>
+
+        <div class="cal-head">
+          <button class="btn-ghost" id="prevMonthBtn" type="button">◀</button>
+          <strong id="calTitle">2026年 12月</strong>
+          <button class="btn-ghost" id="nextMonthBtn" type="button">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <p class="muted" style="margin:10px 0 0;">※トレーニングを完了すると、その日に「🔥」マークがつきます。</p>
+      </div>
+    </section>
+
+    <!-- ジム・マシン -->
     <section id="tab-gyms" class="panel">
       <div class="card">
         <h3>ジム追加</h3>
@@ -339,6 +533,7 @@
       </div>
     </section>
 
+    <!-- 履歴・保存 -->
     <section id="tab-history" class="panel">
       <div class="card">
         <h3>ワークアウト履歴</h3>
@@ -368,6 +563,32 @@
       const STORAGE_KEY = "gym_rpg_v2_data";
       const PARTS = ["胸", "背中", "脚", "肩", "腕", "腹筋"];
 
+      const PART_META = {
+        "胸":   { icon: "🛡️", color: "#38bdf8" },
+        "背中": { icon: "🦅", color: "#a855f7" },
+        "脚":   { icon: "⚡", color: "#10b981" },
+        "肩":   { icon: "🪨", color: "#f59e0b" },
+        "腕":   { icon: "💪", color: "#ec4899" },
+        "腹筋": { icon: "🔥", color: "#fb7185" }
+      };
+
+      function getDateKey(d) {
+        const dt = d || new Date();
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        const day = String(dt.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      // Epley式による推定1RM計算
+      function calc1RM(weight, reps) {
+        const w = Number(weight) || 0;
+        const r = Number(reps) || 0;
+        if (w <= 0 || r <= 0) return 0;
+        if (r === 1) return Math.round(w);
+        return Math.round(w * (1 + r / 30));
+      }
+
       function makeDefaultData() {
         const parts = {};
         PARTS.forEach(function (p) { parts[p] = { volume: 0 }; });
@@ -379,12 +600,12 @@
               id: "gym-1",
               name: "マイジム",
               machines: [
-                { id: "m-1", name: "チェストプレス", part: "胸", weight: 50, reps: 10, sets: 3 },
-                { id: "m-2", name: "ラットプルダウン", part: "背中", weight: 45, reps: 10, sets: 3 },
-                { id: "m-3", name: "レッグプレス", part: "脚", weight: 100, reps: 12, sets: 3 },
-                { id: "m-4", name: "ショルダープレス", part: "肩", weight: 30, reps: 10, sets: 3 },
-                { id: "m-5", name: "バイセップカール", part: "腕", weight: 20, reps: 12, sets: 3 },
-                { id: "m-6", name: "アブクランチ", part: "腹筋", weight: 35, reps: 15, sets: 3 }
+                { id: "m-1", name: "チェストプレス", part: "胸", weight: 50, reps: 10, sets: 3, best1RM: 67 },
+                { id: "m-2", name: "ラットプルダウン", part: "背中", weight: 45, reps: 10, sets: 3, best1RM: 60 },
+                { id: "m-3", name: "レッグプレス", part: "脚", weight: 100, reps: 12, sets: 3, best1RM: 140 },
+                { id: "m-4", name: "ショルダープレス", part: "肩", weight: 30, reps: 10, sets: 3, best1RM: 40 },
+                { id: "m-5", name: "バイセップカール", part: "腕", weight: 20, reps: 12, sets: 3, best1RM: 28 },
+                { id: "m-6", name: "アブクランチ", part: "腹筋", weight: 35, reps: 15, sets: 3, best1RM: 53 }
               ]
             }
           ],
@@ -418,7 +639,7 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2400);
       }
 
       function calcLevel(volume) {
@@ -431,6 +652,7 @@
 
       let state = loadState();
       let currentMenu = [];
+      let calDate = new Date();
 
       function getActiveGym() {
         return state.gyms.find(function (g) { return g.id === state.activeGymId; }) || state.gyms[0];
@@ -465,7 +687,13 @@
           for (let i = 0; i < count; i++) {
             sets.push({ weight: m.weight || 0, reps: m.reps || 10, done: false });
           }
-          return { machineId: m.id, name: m.name, part: m.part, sets: sets };
+          return {
+            machineId: m.id,
+            name: m.name,
+            part: m.part,
+            best1RM: m.best1RM || calc1RM(m.weight, m.reps),
+            sets: sets
+          };
         });
         renderQuest();
       }
@@ -485,6 +713,12 @@
           return;
         }
         wrap.innerHTML = currentMenu.map(function (item, mi) {
+          const meta = PART_META[item.part] || { icon: "🏋️", color: "#38bdf8" };
+          let todayMax1RM = 0;
+          item.sets.forEach(function (s) {
+            const rm = calc1RM(s.weight, s.reps);
+            if (rm > todayMax1RM) todayMax1RM = rm;
+          });
           const setHtml = item.sets.map(function (s, si) {
             return (
               '<div class="set-row">' +
@@ -495,7 +729,18 @@
               "</div>"
             );
           }).join("");
-          return '<div class="quest-item"><div class="quest-head"><strong>' + item.name + '</strong><span class="muted">' + item.part + '</span></div><div class="sets">' + setHtml + "</div></div>";
+          return (
+            '<div class="quest-item">' +
+              '<div class="quest-head">' +
+                '<div class="part-name-wrap">' +
+                  '<span class="part-icon">' + meta.icon + '</span>' +
+                  '<div><strong>' + item.name + '</strong><br><span class="muted">' + item.part + '</span></div>' +
+                '</div>' +
+                '<span class="rm-pill" id="rm-' + mi + '">推定1RM: ' + todayMax1RM + ' kg</span>' +
+              '</div>' +
+              '<div class="sets">' + setHtml + '</div>' +
+            '</div>'
+          );
         }).join("");
 
         wrap.querySelectorAll("input[data-k]").forEach(function (inp) {
@@ -503,6 +748,13 @@
             const mi = Number(inp.dataset.mi);
             const si = Number(inp.dataset.si);
             currentMenu[mi].sets[si][inp.dataset.k] = Math.max(0, Number(inp.value) || 0);
+            let maxRM = 0;
+            currentMenu[mi].sets.forEach(function (s) {
+              const rm = calc1RM(s.weight, s.reps);
+              if (rm > maxRM) maxRM = rm;
+            });
+            const badge = document.getElementById("rm-" + mi);
+            if (badge) badge.textContent = "推定1RM: " + maxRM + " kg";
             updateVolumePreview();
           });
         });
@@ -536,22 +788,30 @@
 
         let totalVol = 0;
         const partVols = {};
+        let newRecords = 0;
 
         currentMenu.forEach(function (item) {
           const doneSets = item.sets.filter(function (s) { return s.done; });
           if (!doneSets.length) return;
-          let maxW = 0, maxR = 0;
+          let maxW = 0, maxR = 0, max1RM = 0;
           doneSets.forEach(function (s) {
             const vol = (Number(s.weight) || 0) * (Number(s.reps) || 0);
             totalVol += vol;
             partVols[item.part] = (partVols[item.part] || 0) + vol;
             if (s.weight > maxW) maxW = s.weight;
             if (s.reps > maxR) maxR = s.reps;
+            const rm = calc1RM(s.weight, s.reps);
+            if (rm > max1RM) max1RM = rm;
           });
           const m = gym && gym.machines ? gym.machines.find(function (x) { return x.id === item.machineId; }) : null;
           if (m) {
             if (maxW > 0) m.weight = maxW;
             if (maxR > 0) m.reps = maxR;
+            const prevBest = m.best1RM || 0;
+            if (max1RM > prevBest) {
+              m.best1RM = max1RM;
+              newRecords++;
+            }
           }
         });
 
@@ -568,32 +828,170 @@
           return calcLevel(state.parts[p].volume).lv > beforeLv[p];
         });
 
+        const now = new Date();
         state.history.unshift({
-          date: new Date().toLocaleString("ja-JP"),
+          date: now.toLocaleString("ja-JP"),
+          dateKey: getDateKey(now),
           gym: gym ? gym.name : "ジム",
           totalVol: totalVol,
           partVols: partVols
         });
-        state.history = state.history.slice(0, 50);
+        state.history = state.history.slice(0, 200);
 
         saveState();
         renderParts();
+        renderCalendar();
         renderMachines();
         renderHistory();
         generateMenu();
-        showToast(leveledUp.length ? "LEVEL UP! " + leveledUp.join("・") : "完了! +" + totalVol.toLocaleString() + "kg");
+
+        if (leveledUp.length) {
+          showToast("LEVEL UP! " + leveledUp.join("・") + (newRecords ? " + 1RM新記録!" : ""));
+        } else if (newRecords) {
+          showToast("推定1RM新記録更新! +" + totalVol.toLocaleString() + "kg");
+        } else {
+          showToast("完了! +" + totalVol.toLocaleString() + "kg");
+        }
+      }
+
+      // レーダーチャート生成（SVG）
+      function renderRadarChart() {
+        const size = 230;
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = 78;
+        const levels = PARTS.map(function (p) {
+          return calcLevel((state.parts[p] && state.parts[p].volume) || 0).lv;
+        });
+        const maxLv = Math.max(5, Math.max.apply(null, levels));
+
+        function pt(i, r) {
+          const angle = (Math.PI * 2 * i) / PARTS.length - Math.PI / 2;
+          return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+        }
+
+        let gridSvg = "";
+        [0.25, 0.5, 0.75, 1].forEach(function (ratio) {
+          const points = PARTS.map(function (_, i) { return pt(i, radius * ratio).join(","); }).join(" ");
+          gridSvg += '<polygon points="' + points + '" fill="none" stroke="rgba(142,164,200,0.22)" stroke-width="1"/>';
+        });
+
+        let axesSvg = "";
+        PARTS.forEach(function (p, i) {
+          const end = pt(i, radius);
+          const lbl = pt(i, radius + 22);
+          axesSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + end[0] + '" y2="' + end[1] + '" stroke="rgba(142,164,200,0.22)" stroke-width="1"/>';
+          axesSvg += '<text x="' + lbl[0] + '" y="' + (lbl[1] + 4) + '" text-anchor="middle" fill="#eef6ff" font-size="11" font-weight="700">' + p + '</text>';
+        });
+
+        const dataPoints = levels.map(function (lv, i) {
+          return pt(i, radius * Math.min(1, lv / maxLv)).join(",");
+        }).join(" ");
+
+        document.getElementById("radarWrap").innerHTML =
+          '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+            gridSvg + axesSvg +
+            '<polygon points="' + dataPoints + '" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '</svg>';
+      }
+
+      // 育成シルエット（SVG）
+      function renderBodyMap() {
+        function partOpacity(part) {
+          const lv = calcLevel((state.parts[part] && state.parts[part].volume) || 0).lv;
+          return Math.min(1, 0.25 + (lv - 1) * 0.15).toFixed(2);
+        }
+        document.getElementById("bodyMapWrap").innerHTML =
+          '<svg width="160" height="220" viewBox="0 0 160 220">' +
+            '<circle cx="80" cy="24" r="15" fill="#1e293b" stroke="#475569" stroke-width="2"/>' +
+            // 肩
+            '<ellipse cx="44" cy="54" rx="14" ry="12" fill="#f59e0b" fill-opacity="' + partOpacity("肩") + '" stroke="#f59e0b" stroke-width="1.5"/>' +
+            '<ellipse cx="116" cy="54" rx="14" ry="12" fill="#f59e0b" fill-opacity="' + partOpacity("肩") + '" stroke="#f59e0b" stroke-width="1.5"/>' +
+            // 胸
+            '<rect x="52" y="45" width="56" height="30" rx="8" fill="#38bdf8" fill-opacity="' + partOpacity("胸") + '" stroke="#38bdf8" stroke-width="1.5"/>' +
+            // 腹筋
+            '<rect x="59" y="79" width="42" height="42" rx="8" fill="#fb7185" fill-opacity="' + partOpacity("腹筋") + '" stroke="#fb7185" stroke-width="1.5"/>' +
+            // 腕
+            '<rect x="26" y="68" width="16" height="52" rx="8" fill="#ec4899" fill-opacity="' + partOpacity("腕") + '" stroke="#ec4899" stroke-width="1.5"/>' +
+            '<rect x="118" y="68" width="16" height="52" rx="8" fill="#ec4899" fill-opacity="' + partOpacity("腕") + '" stroke="#ec4899" stroke-width="1.5"/>' +
+            // 脚
+            '<rect x="54" y="127" width="22" height="72" rx="10" fill="#10b981" fill-opacity="' + partOpacity("脚") + '" stroke="#10b981" stroke-width="1.5"/>' +
+            '<rect x="84" y="127" width="22" height="72" rx="10" fill="#10b981" fill-opacity="' + partOpacity("脚") + '" stroke="#10b981" stroke-width="1.5"/>' +
+            '<text x="80" y="214" text-anchor="middle" fill="#8ea4c8" font-size="10">※各部位のLvで色が濃くなります</text>' +
+          '</svg>';
       }
 
       function renderParts() {
+        renderRadarChart();
+        renderBodyMap();
         document.getElementById("partsGrid").innerHTML = PARTS.map(function (part) {
+          const meta = PART_META[part] || { icon: "🏋️", color: "#38bdf8" };
           const vol = (state.parts[part] && state.parts[part].volume) || 0;
           const info = calcLevel(vol);
           return (
-            '<div class="card"><div class="part-top"><strong>' + part + '</strong><span class="lv-badge">Lv.' + info.lv + '</span></div>' +
-            '<div class="bar"><div style="width:' + info.pct + '%"></div></div>' +
-            '<div class="muted">総ボリューム: ' + vol.toLocaleString() + " kg（次Lvまで " + (info.need - info.current) + " kg）</div></div>"
+            '<div class="card">' +
+              '<div class="part-top">' +
+                '<div class="part-name-wrap"><span class="part-icon">' + meta.icon + '</span><strong>' + part + '</strong></div>' +
+                '<span class="lv-badge">Lv.' + info.lv + '</span>' +
+              '</div>' +
+              '<div class="bar"><div style="width:' + info.pct + '%;background:' + meta.color + '"></div></div>' +
+              '<div class="muted">総ボリューム: ' + vol.toLocaleString() + " kg（次Lvまで " + (info.need - info.current) + " kg）</div>" +
+            '</div>'
           );
         }).join("");
+      }
+
+      // カレンダー & 連続日数計算
+      function renderCalendar() {
+        const activeDaysSet = new Set();
+        state.history.forEach(function (h) {
+          if (h.dateKey) {
+            activeDaysSet.add(h.dateKey);
+          } else if (h.date) {
+            const d = new Date(h.date);
+            if (!isNaN(d.getTime())) activeDaysSet.add(getDateKey(d));
+          }
+        });
+
+        // 連続日数計算
+        let streak = 0;
+        const check = new Date();
+        if (!activeDaysSet.has(getDateKey(check))) {
+          check.setDate(check.getDate() - 1);
+        }
+        while (activeDaysSet.has(getDateKey(check))) {
+          streak++;
+          check.setDate(check.getDate() - 1);
+        }
+
+        const year = calDate.getFullYear();
+        const month = calDate.getMonth();
+        document.getElementById("calTitle").textContent = year + "年 " + (month + 1) + "月";
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayKey = getDateKey(new Date());
+
+        let monthCount = 0;
+        let html = ["日","月","火","水","木","金","土"].map(function (d) {
+          return '<div class="cal-dow">' + d + '</div>';
+        }).join("");
+
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-day empty"></div>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const isActive = activeDaysSet.has(key);
+          if (isActive) monthCount++;
+          const cls = "cal-day" + (key === todayKey ? " today" : "") + (isActive ? " active-day" : "");
+          html += '<div class="' + cls + '"><span>' + d + '</span>' + (isActive ? '<span class="cal-mark">🔥</span>' : '') + '</div>';
+        }
+
+        document.getElementById("calGrid").innerHTML = html;
+        document.getElementById("statStreak").textContent = streak + "日";
+        document.getElementById("statMonthDays").textContent = monthCount + "日";
+        document.getElementById("statTotalDays").textContent = activeDaysSet.size + "日";
       }
 
       function renderMachines() {
@@ -605,10 +1003,18 @@
           return;
         }
         wrap.innerHTML = list.map(function (m) {
+          const meta = PART_META[m.part] || { icon: "🏋️" };
+          const rm = m.best1RM || calc1RM(m.weight, m.reps);
           return (
-            '<div class="list-item"><div><strong>' + m.name + '</strong> <span class="muted">[' + m.part + ']</span><br />' +
-            '<span class="muted">基準: ' + m.weight + "kg × " + m.reps + "回 × " + m.sets + "セット</span></div>" +
-            '<button type="button" class="btn-ghost" data-del="' + m.id + '">削除</button></div>'
+            '<div class="list-item">' +
+              '<div class="part-name-wrap">' +
+                '<span class="part-icon">' + meta.icon + '</span>' +
+                '<div><strong>' + m.name + '</strong> <span class="muted">[' + m.part + ']</span><br />' +
+                '<span class="muted">基準: ' + m.weight + "kg × " + m.reps + "回 × " + m.sets + 'セット</span> ' +
+                '<span class="rm-pill">自己ベスト推定1RM: ' + rm + 'kg</span></div>' +
+              '</div>' +
+              '<button type="button" class="btn-ghost" data-del="' + m.id + '">削除</button>' +
+            '</div>'
           );
         }).join("");
         wrap.querySelectorAll("button[data-del]").forEach(function (btn) {
@@ -653,6 +1059,15 @@
       document.getElementById("newMenuBtn").addEventListener("click", generateMenu);
       document.getElementById("completeBtn").addEventListener("click", completeWorkout);
 
+      document.getElementById("prevMonthBtn").addEventListener("click", function () {
+        calDate.setMonth(calDate.getMonth() - 1);
+        renderCalendar();
+      });
+      document.getElementById("nextMonthBtn").addEventListener("click", function () {
+        calDate.setMonth(calDate.getMonth() + 1);
+        renderCalendar();
+      });
+
       document.getElementById("addGymBtn").addEventListener("click", function () {
         const name = document.getElementById("newGymName").value.trim();
         if (!name) return;
@@ -671,13 +1086,16 @@
         const gym = getActiveGym();
         const name = document.getElementById("machineName").value.trim();
         if (!gym || !name) return;
+        const w = Number(document.getElementById("machineWeight").value) || 0;
+        const r = Number(document.getElementById("machineReps").value) || 10;
         gym.machines.push({
           id: "m-" + Date.now(),
           name: name,
           part: document.getElementById("machinePart").value,
-          weight: Number(document.getElementById("machineWeight").value) || 0,
-          reps: Number(document.getElementById("machineReps").value) || 10,
-          sets: Number(document.getElementById("machineSets").value) || 3
+          weight: w,
+          reps: r,
+          sets: Number(document.getElementById("machineSets").value) || 3,
+          best1RM: calc1RM(w, r)
         });
         document.getElementById("machineName").value = "";
         saveState();
@@ -705,6 +1123,7 @@
           saveState();
           renderGymsSelect();
           renderParts();
+          renderCalendar();
           renderMachines();
           renderHistory();
           generateMenu();
@@ -716,6 +1135,7 @@
 
       renderGymsSelect();
       renderParts();
+      renderCalendar();
       renderMachines();
       renderHistory();
       generateMenu();
