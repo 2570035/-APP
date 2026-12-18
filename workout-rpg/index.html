@@ -140,7 +140,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 10px;
     }
 
@@ -157,7 +157,6 @@
       font-size: 1rem;
     }
 
-    /* ステータス上部: レーダーチャート & 人体シルエット */
     .visual-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -232,8 +231,60 @@
       border: 1px solid rgba(245, 158, 11, 0.4);
       border-radius: 999px;
       padding: 2px 8px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
+    }
+
+    .sub-tag {
+      display: inline-block;
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+
+    .main-tag {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+
+    .sub-parts-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .sub-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .sub-check input {
+      min-height: auto;
+      margin: 0;
+      padding: 0;
+      width: 14px;
+      height: 14px;
     }
 
     .quest-item {
@@ -247,7 +298,7 @@
     .quest-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       margin-bottom: 8px;
       flex-wrap: wrap;
@@ -291,7 +342,6 @@
       margin-bottom: 8px;
     }
 
-    /* カレンダー */
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -420,7 +470,7 @@
         </div>
         <div>
           <h1>GYM RPG</h1>
-          <p>部位育成・推定1RM・レーダーチャート・カレンダー</p>
+          <p>12部位育成・複合部位EXP・1RM・レーダーチャート</p>
         </div>
       </div>
       <div class="toolbar">
@@ -441,21 +491,11 @@
     <section id="tab-quest" class="panel active">
       <div class="card">
         <div class="row-inline">
-          <select id="focusSelect">
-            <option value="auto">自動バランス（低Lv優先）</option>
-            <option value="upper">上半身重視</option>
-            <option value="lower">下半身・体幹重視</option>
-            <option value="胸">胸集中</option>
-            <option value="背中">背中集中</option>
-            <option value="脚">脚集中</option>
-            <option value="肩">肩集中</option>
-            <option value="腕">腕集中</option>
-            <option value="腹筋">腹筋集中</option>
-          </select>
+          <select id="focusSelect"></select>
           <span class="muted" id="volumePreview">予定総ボリューム: 0 kg</span>
         </div>
         <div id="questList"></div>
-        <button class="btn-success" id="completeBtn" type="button">完了（EXP付与＆重量・1RM更新）</button>
+        <button class="btn-success" id="completeBtn" type="button">完了（メイン100%・サブ50% EXP付与＆1RM更新）</button>
       </div>
     </section>
 
@@ -463,7 +503,7 @@
     <section id="tab-status" class="panel">
       <div class="visual-row">
         <div class="visual-box">
-          <h3>📊 部位バランス（レーダーチャート）</h3>
+          <h3>📊 12部位バランス（レーダーチャート）</h3>
           <div id="radarWrap"></div>
         </div>
         <div class="visual-box">
@@ -513,22 +553,17 @@
       </div>
 
       <div class="card">
-        <h3>マシン追加（選択中のジム）</h3>
+        <h3>マシン追加（複数部位に対応）</h3>
         <div class="row-inline">
-          <input id="machineName" placeholder="例: チェストプレス" />
-          <select id="machinePart">
-            <option value="胸">胸</option>
-            <option value="背中">背中</option>
-            <option value="脚">脚</option>
-            <option value="肩">肩</option>
-            <option value="腕">腕</option>
-            <option value="腹筋">腹筋</option>
-          </select>
-          <input id="machineWeight" type="number" min="0" step="2.5" value="40" style="width:90px" />
-          <input id="machineReps" type="number" min="1" value="10" style="width:76px" />
-          <input id="machineSets" type="number" min="1" max="8" value="3" style="width:72px" />
-          <button class="btn-primary" id="addMachineBtn" type="button">追加</button>
+          <input id="machineName" placeholder="例: ベンチプレス" />
+          <select id="machinePart" title="メイン部位"></select>
+          <input id="machineWeight" type="number" min="0" step="2.5" value="40" style="width:90px" title="基準重量(kg)" />
+          <input id="machineReps" type="number" min="1" value="10" style="width:76px" title="回数" />
+          <input id="machineSets" type="number" min="1" max="8" value="3" style="width:72px" title="セット数" />
         </div>
+        <div class="muted" style="margin-bottom:4px;">サブで効く部位（複数選択OK・EXP 50%入ります）:</div>
+        <div class="sub-parts-grid" id="subPartsWrap"></div>
+        <button class="btn-primary" id="addMachineBtn" type="button" style="margin-bottom:14px;">このマシンを追加</button>
         <div id="machineList"></div>
       </div>
     </section>
@@ -561,16 +596,43 @@
       });
 
       const STORAGE_KEY = "gym_rpg_v2_data";
-      const PARTS = ["胸", "背中", "脚", "肩", "腕", "腹筋"];
+
+      // 12部位の定義
+      const PARTS = [
+        "大胸筋", "背中", "僧帽筋", "肩",
+        "上腕二頭筋", "上腕三頭筋", "前腕",
+        "腹筋",
+        "大腿四頭筋", "ハムストリングス", "お尻", "ふくらはぎ"
+      ];
+
+      // 古い6部位データからの自動変換マップ
+      const LEGACY_MAP = {
+        "胸": "大胸筋",
+        "腕": "上腕二頭筋",
+        "脚": "大腿四頭筋"
+      };
 
       const PART_META = {
-        "胸":   { icon: "🛡️", color: "#38bdf8" },
-        "背中": { icon: "🦅", color: "#a855f7" },
-        "脚":   { icon: "⚡", color: "#10b981" },
-        "肩":   { icon: "🪨", color: "#f59e0b" },
-        "腕":   { icon: "💪", color: "#ec4899" },
-        "腹筋": { icon: "🔥", color: "#fb7185" }
+        "大胸筋":           { icon: "🛡️", color: "#38bdf8", short: "大胸筋" },
+        "背中":             { icon: "🦅", color: "#a855f7", short: "背中" },
+        "僧帽筋":           { icon: "🔺", color: "#c084fc", short: "僧帽" },
+        "肩":               { icon: "🪨", color: "#f59e0b", short: "肩" },
+        "上腕二頭筋":       { icon: "💪", color: "#ec4899", short: "二頭" },
+        "上腕三頭筋":       { icon: "🔥", color: "#f43f5e", short: "三頭" },
+        "前腕":             { icon: "✊", color: "#fb923c", short: "前腕" },
+        "腹筋":             { icon: "⚡", color: "#fb7185", short: "腹筋" },
+        "大腿四頭筋":       { icon: "🦵", color: "#10b981", short: "前もも" },
+        "ハムストリングス": { icon: "🏃", color: "#14b8a6", short: "裏もも" },
+        "お尻":             { icon: "🍑", color: "#2dd4bf", short: "お尻" },
+        "ふくらはぎ":       { icon: "🦶", color: "#4ade80", short: "ふくら" }
       };
+
+      const UPPER_PARTS = ["大胸筋", "背中", "僧帽筋", "肩", "上腕二頭筋", "上腕三頭筋", "前腕"];
+      const LOWER_PARTS = ["腹筋", "大腿四頭筋", "ハムストリングス", "お尻", "ふくらはぎ"];
+
+      function normalizePart(p) {
+        return LEGACY_MAP[p] || p;
+      }
 
       function getDateKey(d) {
         const dt = d || new Date();
@@ -580,7 +642,6 @@
         return y + "-" + m + "-" + day;
       }
 
-      // Epley式による推定1RM計算
       function calc1RM(weight, reps) {
         const w = Number(weight) || 0;
         const r = Number(reps) || 0;
@@ -600,12 +661,12 @@
               id: "gym-1",
               name: "マイジム",
               machines: [
-                { id: "m-1", name: "チェストプレス", part: "胸", weight: 50, reps: 10, sets: 3, best1RM: 67 },
-                { id: "m-2", name: "ラットプルダウン", part: "背中", weight: 45, reps: 10, sets: 3, best1RM: 60 },
-                { id: "m-3", name: "レッグプレス", part: "脚", weight: 100, reps: 12, sets: 3, best1RM: 140 },
-                { id: "m-4", name: "ショルダープレス", part: "肩", weight: 30, reps: 10, sets: 3, best1RM: 40 },
-                { id: "m-5", name: "バイセップカール", part: "腕", weight: 20, reps: 12, sets: 3, best1RM: 28 },
-                { id: "m-6", name: "アブクランチ", part: "腹筋", weight: 35, reps: 15, sets: 3, best1RM: 53 }
+                { id: "m-1", name: "チェストプレス", part: "大胸筋", subParts: ["肩", "上腕三頭筋"], weight: 50, reps: 10, sets: 3, best1RM: 67 },
+                { id: "m-2", name: "ラットプルダウン", part: "背中", subParts: ["上腕二頭筋", "僧帽筋"], weight: 45, reps: 10, sets: 3, best1RM: 60 },
+                { id: "m-3", name: "レッグプレス", part: "大腿四頭筋", subParts: ["お尻", "ハムストリングス"], weight: 100, reps: 12, sets: 3, best1RM: 140 },
+                { id: "m-4", name: "ショルダープレス", part: "肩", subParts: ["上腕三頭筋", "僧帽筋"], weight: 30, reps: 10, sets: 3, best1RM: 40 },
+                { id: "m-5", name: "バイセップカール", part: "上腕二頭筋", subParts: ["前腕"], weight: 20, reps: 12, sets: 3, best1RM: 28 },
+                { id: "m-6", name: "アブクランチ", part: "腹筋", subParts: [], weight: 35, reps: 15, sets: 3, best1RM: 53 }
               ]
             }
           ],
@@ -619,10 +680,31 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return base;
           const parsed = JSON.parse(raw);
+          const mergedParts = {};
+          PARTS.forEach(function (p) { mergedParts[p] = { volume: 0 }; });
+
+          if (parsed.parts) {
+            Object.keys(parsed.parts).forEach(function (k) {
+              const target = normalizePart(k);
+              if (mergedParts[target]) {
+                mergedParts[target].volume += Number(parsed.parts[k].volume) || 0;
+              }
+            });
+          }
+
+          const gyms = Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms;
+          gyms.forEach(function (g) {
+            if (!Array.isArray(g.machines)) g.machines = [];
+            g.machines.forEach(function (m) {
+              m.part = normalizePart(m.part);
+              if (!Array.isArray(m.subParts)) m.subParts = [];
+            });
+          });
+
           return {
             activeGymId: parsed.activeGymId || base.activeGymId,
-            parts: Object.assign({}, base.parts, parsed.parts || {}),
-            gyms: Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms,
+            parts: mergedParts,
+            gyms: gyms,
             history: Array.isArray(parsed.history) ? parsed.history : []
           };
         } catch (e) {
@@ -639,12 +721,12 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2400);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
       }
 
       function calcLevel(volume) {
         const step = 1000;
-        const v = Number(volume) || 0;
+        const v = Math.round(Number(volume) || 0);
         const lv = Math.floor(v / step) + 1;
         const current = v % step;
         return { lv: lv, current: current, need: step, pct: Math.round((current / step) * 100) };
@@ -653,6 +735,25 @@
       let state = loadState();
       let currentMenu = [];
       let calDate = new Date();
+
+      function populatePartControls() {
+        const focusSel = document.getElementById("focusSelect");
+        focusSel.innerHTML =
+          '<option value="auto">自動バランス（低Lv優先）</option>' +
+          '<option value="upper">上半身重視</option>' +
+          '<option value="lower">下半身・体幹重視</option>' +
+          PARTS.map(function (p) { return '<option value="' + p + '">' + p + '集中</option>'; }).join("");
+
+        const machinePartSel = document.getElementById("machinePart");
+        machinePartSel.innerHTML = PARTS.map(function (p) {
+          return '<option value="' + p + '">' + p + '</option>';
+        }).join("");
+
+        const subWrap = document.getElementById("subPartsWrap");
+        subWrap.innerHTML = PARTS.map(function (p) {
+          return '<label class="sub-check"><input type="checkbox" value="' + p + '">' + PART_META[p].icon + ' ' + p + '</label>';
+        }).join("");
+      }
 
       function getActiveGym() {
         return state.gyms.find(function (g) { return g.id === state.activeGymId; }) || state.gyms[0];
@@ -667,12 +768,11 @@
           renderQuest();
           return;
         }
-        const upper = { "胸": 1, "背中": 1, "肩": 1, "腕": 1 };
-        const lower = { "脚": 1, "腹筋": 1 };
         let pool = machines.filter(function (m) {
-          if (focus === "upper") return !!upper[m.part];
-          if (focus === "lower") return !!lower[m.part];
-          if (PARTS.indexOf(focus) >= 0) return m.part === focus;
+          const allTargets = [m.part].concat(m.subParts || []);
+          if (focus === "upper") return allTargets.some(function (t) { return UPPER_PARTS.indexOf(t) >= 0; });
+          if (focus === "lower") return allTargets.some(function (t) { return LOWER_PARTS.indexOf(t) >= 0; });
+          if (PARTS.indexOf(focus) >= 0) return allTargets.indexOf(focus) >= 0;
           return true;
         });
         if (!pool.length) pool = machines;
@@ -691,6 +791,7 @@
             machineId: m.id,
             name: m.name,
             part: m.part,
+            subParts: m.subParts || [],
             best1RM: m.best1RM || calc1RM(m.weight, m.reps),
             sets: sets
           };
@@ -713,12 +814,15 @@
           return;
         }
         wrap.innerHTML = currentMenu.map(function (item, mi) {
-          const meta = PART_META[item.part] || { icon: "🏋️", color: "#38bdf8" };
+          const meta = PART_META[item.part] || { icon: "🏋️" };
           let todayMax1RM = 0;
           item.sets.forEach(function (s) {
             const rm = calc1RM(s.weight, s.reps);
             if (rm > todayMax1RM) todayMax1RM = rm;
           });
+          const subHtml = (item.subParts || []).map(function (sp) {
+            return '<span class="sub-tag">サブ: ' + sp + '</span>';
+          }).join("");
           const setHtml = item.sets.map(function (s, si) {
             return (
               '<div class="set-row">' +
@@ -734,7 +838,7 @@
               '<div class="quest-head">' +
                 '<div class="part-name-wrap">' +
                   '<span class="part-icon">' + meta.icon + '</span>' +
-                  '<div><strong>' + item.name + '</strong><br><span class="muted">' + item.part + '</span></div>' +
+                  '<div><strong>' + item.name + '</strong><br><span class="main-tag">メイン: ' + item.part + '</span>' + subHtml + '</div>' +
                 '</div>' +
                 '<span class="rm-pill" id="rm-' + mi + '">推定1RM: ' + todayMax1RM + ' kg</span>' +
               '</div>' +
@@ -793,22 +897,32 @@
         currentMenu.forEach(function (item) {
           const doneSets = item.sets.filter(function (s) { return s.done; });
           if (!doneSets.length) return;
-          let maxW = 0, maxR = 0, max1RM = 0;
+          let maxW = 0, maxR = 0, max1RM = 0, itemVol = 0;
           doneSets.forEach(function (s) {
             const vol = (Number(s.weight) || 0) * (Number(s.reps) || 0);
+            itemVol += vol;
             totalVol += vol;
-            partVols[item.part] = (partVols[item.part] || 0) + vol;
             if (s.weight > maxW) maxW = s.weight;
             if (s.reps > maxR) maxR = s.reps;
             const rm = calc1RM(s.weight, s.reps);
             if (rm > max1RM) max1RM = rm;
           });
+
+          // メイン部位に100%
+          partVols[item.part] = (partVols[item.part] || 0) + itemVol;
+
+          // サブ部位に50%
+          (item.subParts || []).forEach(function (sp) {
+            if (sp !== item.part && PARTS.indexOf(sp) >= 0) {
+              partVols[sp] = (partVols[sp] || 0) + Math.round(itemVol * 0.5);
+            }
+          });
+
           const m = gym && gym.machines ? gym.machines.find(function (x) { return x.id === item.machineId; }) : null;
           if (m) {
             if (maxW > 0) m.weight = maxW;
             if (maxR > 0) m.reps = maxR;
-            const prevBest = m.best1RM || 0;
-            if (max1RM > prevBest) {
+            if (max1RM > (m.best1RM || 0)) {
               m.best1RM = max1RM;
               newRecords++;
             }
@@ -821,7 +935,7 @@
         }
 
         Object.keys(partVols).forEach(function (p) {
-          state.parts[p].volume += partVols[p];
+          if (state.parts[p]) state.parts[p].volume += partVols[p];
         });
 
         const leveledUp = PARTS.filter(function (p) {
@@ -850,16 +964,16 @@
         } else if (newRecords) {
           showToast("推定1RM新記録更新! +" + totalVol.toLocaleString() + "kg");
         } else {
-          showToast("完了! +" + totalVol.toLocaleString() + "kg");
+          showToast("完了! +" + totalVol.toLocaleString() + "kg (サブ部位にもEXP付与!)");
         }
       }
 
-      // レーダーチャート生成（SVG）
+      // 12角形レーダーチャート
       function renderRadarChart() {
-        const size = 230;
+        const size = 250;
         const cx = size / 2;
         const cy = size / 2;
-        const radius = 78;
+        const radius = 82;
         const levels = PARTS.map(function (p) {
           return calcLevel((state.parts[p] && state.parts[p].volume) || 0).lv;
         });
@@ -873,15 +987,15 @@
         let gridSvg = "";
         [0.25, 0.5, 0.75, 1].forEach(function (ratio) {
           const points = PARTS.map(function (_, i) { return pt(i, radius * ratio).join(","); }).join(" ");
-          gridSvg += '<polygon points="' + points + '" fill="none" stroke="rgba(142,164,200,0.22)" stroke-width="1"/>';
+          gridSvg += '<polygon points="' + points + '" fill="none" stroke="rgba(142,164,200,0.2)" stroke-width="1"/>';
         });
 
         let axesSvg = "";
         PARTS.forEach(function (p, i) {
           const end = pt(i, radius);
-          const lbl = pt(i, radius + 22);
-          axesSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + end[0] + '" y2="' + end[1] + '" stroke="rgba(142,164,200,0.22)" stroke-width="1"/>';
-          axesSvg += '<text x="' + lbl[0] + '" y="' + (lbl[1] + 4) + '" text-anchor="middle" fill="#eef6ff" font-size="11" font-weight="700">' + p + '</text>';
+          const lbl = pt(i, radius + 24);
+          axesSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + end[0] + '" y2="' + end[1] + '" stroke="rgba(142,164,200,0.2)" stroke-width="1"/>';
+          axesSvg += '<text x="' + lbl[0] + '" y="' + (lbl[1] + 4) + '" text-anchor="middle" fill="#eef6ff" font-size="9.5" font-weight="700">' + PART_META[p].short + '</text>';
         });
 
         const dataPoints = levels.map(function (lv, i) {
@@ -891,33 +1005,41 @@
         document.getElementById("radarWrap").innerHTML =
           '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
             gridSvg + axesSvg +
-            '<polygon points="' + dataPoints + '" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.5"/>' +
+            '<polygon points="' + dataPoints + '" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>' +
           '</svg>';
       }
 
-      // 育成シルエット（SVG）
+      // 育成シルエット（12部位反映）
       function renderBodyMap() {
-        function partOpacity(part) {
+        function op(part) {
           const lv = calcLevel((state.parts[part] && state.parts[part].volume) || 0).lv;
-          return Math.min(1, 0.25 + (lv - 1) * 0.15).toFixed(2);
+          return Math.min(1, 0.22 + (lv - 1) * 0.15).toFixed(2);
         }
         document.getElementById("bodyMapWrap").innerHTML =
-          '<svg width="160" height="220" viewBox="0 0 160 220">' +
-            '<circle cx="80" cy="24" r="15" fill="#1e293b" stroke="#475569" stroke-width="2"/>' +
+          '<svg width="170" height="235" viewBox="0 0 170 235">' +
+            '<circle cx="85" cy="22" r="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>' +
+            // 僧帽筋
+            '<polygon points="62,42 85,35 108,42 98,48 72,48" fill="#c084fc" fill-opacity="' + op("僧帽筋") + '" stroke="#c084fc" stroke-width="1"/>' +
             // 肩
-            '<ellipse cx="44" cy="54" rx="14" ry="12" fill="#f59e0b" fill-opacity="' + partOpacity("肩") + '" stroke="#f59e0b" stroke-width="1.5"/>' +
-            '<ellipse cx="116" cy="54" rx="14" ry="12" fill="#f59e0b" fill-opacity="' + partOpacity("肩") + '" stroke="#f59e0b" stroke-width="1.5"/>' +
-            // 胸
-            '<rect x="52" y="45" width="56" height="30" rx="8" fill="#38bdf8" fill-opacity="' + partOpacity("胸") + '" stroke="#38bdf8" stroke-width="1.5"/>' +
+            '<ellipse cx="47" cy="54" rx="13" ry="11" fill="#f59e0b" fill-opacity="' + op("肩") + '" stroke="#f59e0b" stroke-width="1.2"/>' +
+            '<ellipse cx="123" cy="54" rx="13" ry="11" fill="#f59e0b" fill-opacity="' + op("肩") + '" stroke="#f59e0b" stroke-width="1.2"/>' +
+            // 大胸筋
+            '<rect x="57" y="48" width="56" height="26" rx="7" fill="#38bdf8" fill-opacity="' + op("大胸筋") + '" stroke="#38bdf8" stroke-width="1.2"/>' +
             // 腹筋
-            '<rect x="59" y="79" width="42" height="42" rx="8" fill="#fb7185" fill-opacity="' + partOpacity("腹筋") + '" stroke="#fb7185" stroke-width="1.5"/>' +
-            // 腕
-            '<rect x="26" y="68" width="16" height="52" rx="8" fill="#ec4899" fill-opacity="' + partOpacity("腕") + '" stroke="#ec4899" stroke-width="1.5"/>' +
-            '<rect x="118" y="68" width="16" height="52" rx="8" fill="#ec4899" fill-opacity="' + partOpacity("腕") + '" stroke="#ec4899" stroke-width="1.5"/>' +
-            // 脚
-            '<rect x="54" y="127" width="22" height="72" rx="10" fill="#10b981" fill-opacity="' + partOpacity("脚") + '" stroke="#10b981" stroke-width="1.5"/>' +
-            '<rect x="84" y="127" width="22" height="72" rx="10" fill="#10b981" fill-opacity="' + partOpacity("脚") + '" stroke="#10b981" stroke-width="1.5"/>' +
-            '<text x="80" y="214" text-anchor="middle" fill="#8ea4c8" font-size="10">※各部位のLvで色が濃くなります</text>' +
+            '<rect x="64" y="77" width="42" height="38" rx="6" fill="#fb7185" fill-opacity="' + op("腹筋") + '" stroke="#fb7185" stroke-width="1.2"/>' +
+            // 上腕（二頭・三頭）
+            '<rect x="31" y="66" width="14" height="28" rx="6" fill="#ec4899" fill-opacity="' + op("上腕二頭筋") + '" stroke="#ec4899" stroke-width="1.2"/>' +
+            '<rect x="125" y="66" width="14" height="28" rx="6" fill="#ec4899" fill-opacity="' + op("上腕二頭筋") + '" stroke="#ec4899" stroke-width="1.2"/>' +
+            // 前腕
+            '<rect x="29" y="96" width="12" height="26" rx="5" fill="#fb923c" fill-opacity="' + op("前腕") + '" stroke="#fb923c" stroke-width="1.2"/>' +
+            '<rect x="129" y="96" width="12" height="26" rx="5" fill="#fb923c" fill-opacity="' + op("前腕") + '" stroke="#fb923c" stroke-width="1.2"/>' +
+            // 大腿四頭筋
+            '<rect x="59" y="120" width="22" height="46" rx="8" fill="#10b981" fill-opacity="' + op("大腿四頭筋") + '" stroke="#10b981" stroke-width="1.2"/>' +
+            '<rect x="89" y="120" width="22" height="46" rx="8" fill="#10b981" fill-opacity="' + op("大腿四頭筋") + '" stroke="#10b981" stroke-width="1.2"/>' +
+            // ふくらはぎ
+            '<rect x="61" y="170" width="18" height="40" rx="7" fill="#4ade80" fill-opacity="' + op("ふくらはぎ") + '" stroke="#4ade80" stroke-width="1.2"/>' +
+            '<rect x="91" y="170" width="18" height="40" rx="7" fill="#4ade80" fill-opacity="' + op("ふくらはぎ") + '" stroke="#4ade80" stroke-width="1.2"/>' +
+            '<text x="85" y="226" text-anchor="middle" fill="#8ea4c8" font-size="10">※各部位のLvで色が濃くなります</text>' +
           '</svg>';
       }
 
@@ -925,8 +1047,8 @@
         renderRadarChart();
         renderBodyMap();
         document.getElementById("partsGrid").innerHTML = PARTS.map(function (part) {
-          const meta = PART_META[part] || { icon: "🏋️", color: "#38bdf8" };
-          const vol = (state.parts[part] && state.parts[part].volume) || 0;
+          const meta = PART_META[part];
+          const vol = Math.round((state.parts[part] && state.parts[part].volume) || 0);
           const info = calcLevel(vol);
           return (
             '<div class="card">' +
@@ -941,7 +1063,6 @@
         }).join("");
       }
 
-      // カレンダー & 連続日数計算
       function renderCalendar() {
         const activeDaysSet = new Set();
         state.history.forEach(function (h) {
@@ -953,7 +1074,6 @@
           }
         });
 
-        // 連続日数計算
         let streak = 0;
         const check = new Date();
         if (!activeDaysSet.has(getDateKey(check))) {
@@ -1005,11 +1125,15 @@
         wrap.innerHTML = list.map(function (m) {
           const meta = PART_META[m.part] || { icon: "🏋️" };
           const rm = m.best1RM || calc1RM(m.weight, m.reps);
+          const subTags = (m.subParts || []).map(function (sp) {
+            return '<span class="sub-tag">サブ: ' + sp + '</span>';
+          }).join("");
           return (
             '<div class="list-item">' +
               '<div class="part-name-wrap">' +
                 '<span class="part-icon">' + meta.icon + '</span>' +
-                '<div><strong>' + m.name + '</strong> <span class="muted">[' + m.part + ']</span><br />' +
+                '<div><strong>' + m.name + '</strong><br />' +
+                '<span class="main-tag">メイン: ' + m.part + '</span>' + subTags + '<br />' +
                 '<span class="muted">基準: ' + m.weight + "kg × " + m.reps + "回 × " + m.sets + 'セット</span> ' +
                 '<span class="rm-pill">自己ベスト推定1RM: ' + rm + 'kg</span></div>' +
               '</div>' +
@@ -1036,7 +1160,7 @@
         }
         wrap.innerHTML = state.history.map(function (h) {
           const parts = Object.keys(h.partVols || {}).map(function (k) { return k + ":" + h.partVols[k]; }).join(" / ");
-          return '<div class="list-item"><div><strong>' + h.gym + "</strong> - " + Number(h.totalVol).toLocaleString() + ' kg<br /><span class="muted">' + h.date + '</span></div><span class="muted">' + parts + "</span></div>";
+          return '<div class="list-item"><div><strong>' + h.gym + "</strong> - " + Number(h.totalVol).toLocaleString() + ' kg<br /><span class="muted">' + h.date + '</span></div><span class="muted" style="text-align:right;max-width:48%;">' + parts + "</span></div>";
         }).join("");
       }
 
@@ -1086,12 +1210,19 @@
         const gym = getActiveGym();
         const name = document.getElementById("machineName").value.trim();
         if (!gym || !name) return;
+        const mainPart = document.getElementById("machinePart").value;
+        const subParts = [];
+        document.querySelectorAll("#subPartsWrap input[type=checkbox]:checked").forEach(function (cb) {
+          if (cb.value !== mainPart) subParts.push(cb.value);
+          cb.checked = false;
+        });
         const w = Number(document.getElementById("machineWeight").value) || 0;
         const r = Number(document.getElementById("machineReps").value) || 10;
         gym.machines.push({
           id: "m-" + Date.now(),
           name: name,
-          part: document.getElementById("machinePart").value,
+          part: mainPart,
+          subParts: subParts,
           weight: w,
           reps: r,
           sets: Number(document.getElementById("machineSets").value) || 3,
@@ -1114,9 +1245,17 @@
         try {
           const parsed = JSON.parse(document.getElementById("jsonBox").value);
           const base = makeDefaultData();
+          const mergedParts = {};
+          PARTS.forEach(function (p) { mergedParts[p] = { volume: 0 }; });
+          if (parsed.parts) {
+            Object.keys(parsed.parts).forEach(function (k) {
+              const target = normalizePart(k);
+              if (mergedParts[target]) mergedParts[target].volume += Number(parsed.parts[k].volume) || 0;
+            });
+          }
           state = {
             activeGymId: parsed.activeGymId || base.activeGymId,
-            parts: Object.assign({}, base.parts, parsed.parts || {}),
+            parts: mergedParts,
             gyms: Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms,
             history: Array.isArray(parsed.history) ? parsed.history : []
           };
@@ -1133,6 +1272,7 @@
         }
       });
 
+      populatePartControls();
       renderGymsSelect();
       renderParts();
       renderCalendar();
