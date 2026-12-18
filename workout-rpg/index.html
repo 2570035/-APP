@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GYM RPG - 部位レベルアップ筋トレ</title>
+  <style>
+    :root {
+      --bg: #070913;
+      --panel: #11172a;
+      --panel-2: #19223e;
+      --line: rgba(125, 211, 252, 0.22);
+      --text: #eef6ff;
+      --muted: #8ea4c8;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --pink: #ec4899;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
+      color: var(--text);
+      background: #070913;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 84px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--cyan);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      min-height: 40px;
+    }
+
+    button { cursor: pointer; }
+
+    .btn-primary {
+      background: var(--cyan);
+      border: none;
+      font-weight: 700;
+      color: #04101c;
+    }
+
+    .btn-success {
+      background: var(--emerald);
+      border: none;
+      font-weight: 700;
+      color: #03150e;
+      width: 100%;
+    }
+
+    .btn-ghost { background: rgba(255, 255, 255, 0.05); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab {
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
+
+    .tab.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .part-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .lv-badge { font-weight: 800; color: var(--cyan); }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    .quest-item {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .quest-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .sets { display: grid; gap: 8px; }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 1fr 68px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .set-row input { width: 100%; padding: 6px 8px; min-height: 38px; }
+
+    .done-btn.done {
+      background: var(--emerald);
+      color: #03150e;
+      border: none;
+      font-weight: 800;
+    }
+
+    .row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--violet);
+      color: #fff;
+      font-weight: 800;
+      padding: 11px 18px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+      z-index: 50;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    #errBox {
+      display: none;
+      background: #3b0d18;
+      border: 1px solid #fb7185;
+      color: #fecdd3;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="errBox"></div>
+
+    <header>
+      <div class="brand">
+        <h1>GYM RPG</h1>
+        <p>総ボリュームで部位育成・自動メニュー・基準重量更新</p>
+      </div>
+      <div class="toolbar">
+        <select id="gymSelect" title="ジム切替"></select>
+        <button class="btn-ghost" id="newMenuBtn" type="button">再生成</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="quest" type="button">今日のクエスト</button>
+      <button class="tab" data-tab="status" type="button">部位ステータス</button>
+      <button class="tab" data-tab="gyms" type="button">ジム・マシン</button>
+      <button class="tab" data-tab="history" type="button">履歴・保存</button>
+    </nav>
+
+    <section id="tab-quest" class="panel active">
+      <div class="card">
+        <div class="row-inline">
+          <select id="focusSelect">
+            <option value="auto">自動バランス（低Lv優先）</option>
+            <option value="upper">上半身重視</option>
+            <option value="lower">下半身・体幹重視</option>
+            <option value="胸">胸集中</option>
+            <option value="背中">背中集中</option>
+            <option value="脚">脚集中</option>
+            <option value="肩">肩集中</option>
+            <option value="腕">腕集中</option>
+            <option value="腹筋">腹筋集中</option>
+          </select>
+          <span class="muted" id="volumePreview">予定総ボリューム: 0 kg</span>
+        </div>
+        <div id="questList"></div>
+        <button class="btn-success" id="completeBtn" type="button">完了（EXP付与＆重量更新）</button>
+      </div>
+    </section>
+
+    <section id="tab-status" class="panel">
+      <div class="grid-2" id="partsGrid"></div>
+    </section>
+
+    <section id="tab-gyms" class="panel">
+      <div class="card">
+        <h3>ジム追加</h3>
+        <div class="row-inline">
+          <input id="newGymName" placeholder="例: エニタイム〇〇店" />
+          <button class="btn-primary" id="addGymBtn" type="button">追加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>マシン追加（選択中のジム）</h3>
+        <div class="row-inline">
+          <input id="machineName" placeholder="例: チェストプレス" />
+          <select id="machinePart">
+            <option value="胸">胸</option>
+            <option value="背中">背中</option>
+            <option value="脚">脚</option>
+            <option value="肩">肩</option>
+            <option value="腕">腕</option>
+            <option value="腹筋">腹筋</option>
+          </select>
+          <input id="machineWeight" type="number" min="0" step="2.5" value="40" style="width:90px" />
+          <input id="machineReps" type="number" min="1" value="10" style="width:76px" />
+          <input id="machineSets" type="number" min="1" max="8" value="3" style="width:72px" />
+          <button class="btn-primary" id="addMachineBtn" type="button">追加</button>
+        </div>
+        <div id="machineList"></div>
+      </div>
+    </section>
+
+    <section id="tab-history" class="panel">
+      <div class="card">
+        <h3>ワークアウト履歴</h3>
+        <div id="historyList"></div>
+      </div>
+      <div class="card">
+        <h3>JSONバックアップ</h3>
+        <div class="row-inline">
+          <button class="btn-ghost" id="exportBtn" type="button">JSON表示</button>
+          <button class="btn-primary" id="importBtn" type="button">JSON復元</button>
+        </div>
+        <textarea id="jsonBox" placeholder="ここにJSONを貼り付けて復元できます"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const errBox = document.getElementById("errBox");
+      window.addEventListener("error", function (e) {
+        errBox.style.display = "block";
+        errBox.textContent = "エラー: " + e.message + " (line " + e.lineno + ")";
+      });
+
+      const STORAGE_KEY = "gym_rpg_v2_data";
+      const PARTS = ["胸", "背中", "脚", "肩", "腕", "腹筋"];
+
+      function makeDefaultData() {
+        const parts = {};
+        PARTS.forEach(function (p) { parts[p] = { volume: 0 }; });
+        return {
+          activeGymId: "gym-1",
+          parts: parts,
+          gyms: [
+            {
+              id: "gym-1",
+              name: "マイジム",
+              machines: [
+                { id: "m-1", name: "チェストプレス", part: "胸", weight: 50, reps: 10, sets: 3 },
+                { id: "m-2", name: "ラットプルダウン", part: "背中", weight: 45, reps: 10, sets: 3 },
+                { id: "m-3", name: "レッグプレス", part: "脚", weight: 100, reps: 12, sets: 3 },
+                { id: "m-4", name: "ショルダープレス", part: "肩", weight: 30, reps: 10, sets: 3 },
+                { id: "m-5", name: "バイセップカール", part: "腕", weight: 20, reps: 12, sets: 3 },
+                { id: "m-6", name: "アブクランチ", part: "腹筋", weight: 35, reps: 15, sets: 3 }
+              ]
+            }
+          ],
+          history: []
+        };
+      }
+
+      function loadState() {
+        const base = makeDefaultData();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          return {
+            activeGymId: parsed.activeGymId || base.activeGymId,
+            parts: Object.assign({}, base.parts, parsed.parts || {}),
+            gyms: Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms,
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        } catch (e) {
+          return base;
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+      }
+
+      function calcLevel(volume) {
+        const step = 1000;
+        const v = Number(volume) || 0;
+        const lv = Math.floor(v / step) + 1;
+        const current = v % step;
+        return { lv: lv, current: current, need: step, pct: Math.round((current / step) * 100) };
+      }
+
+      let state = loadState();
+      let currentMenu = [];
+
+      function getActiveGym() {
+        return state.gyms.find(function (g) { return g.id === state.activeGymId; }) || state.gyms[0];
+      }
+
+      function generateMenu() {
+        const gym = getActiveGym();
+        const focus = document.getElementById("focusSelect").value;
+        const machines = (gym && gym.machines ? gym.machines : []).slice();
+        if (!machines.length) {
+          currentMenu = [];
+          renderQuest();
+          return;
+        }
+        const upper = { "胸": 1, "背中": 1, "肩": 1, "腕": 1 };
+        const lower = { "脚": 1, "腹筋": 1 };
+        let pool = machines.filter(function (m) {
+          if (focus === "upper") return !!upper[m.part];
+          if (focus === "lower") return !!lower[m.part];
+          if (PARTS.indexOf(focus) >= 0) return m.part === focus;
+          return true;
+        });
+        if (!pool.length) pool = machines;
+        pool.sort(function (a, b) {
+          const lvA = calcLevel((state.parts[a.part] && state.parts[a.part].volume) || 0).lv;
+          const lvB = calcLevel((state.parts[b.part] && state.parts[b.part].volume) || 0).lv;
+          return lvA !== lvB ? lvA - lvB : Math.random() - 0.5;
+        });
+        currentMenu = pool.slice(0, 4).map(function (m) {
+          const sets = [];
+          const count = m.sets || 3;
+          for (let i = 0; i < count; i++) {
+            sets.push({ weight: m.weight || 0, reps: m.reps || 10, done: false });
+          }
+          return { machineId: m.id, name: m.name, part: m.part, sets: sets };
+        });
+        renderQuest();
+      }
+
+      function renderGymsSelect() {
+        const sel = document.getElementById("gymSelect");
+        sel.innerHTML = state.gyms.map(function (g) {
+          return '<option value="' + g.id + '"' + (g.id === state.activeGymId ? " selected" : "") + ">" + g.name + "</option>";
+        }).join("");
+      }
+
+      function renderQuest() {
+        const wrap = document.getElementById("questList");
+        if (!currentMenu.length) {
+          wrap.innerHTML = '<p class="muted">マシン未登録です。「ジム・マシン」タブから追加してください。</p>';
+          updateVolumePreview();
+          return;
+        }
+        wrap.innerHTML = currentMenu.map(function (item, mi) {
+          const setHtml = item.sets.map(function (s, si) {
+            return (
+              '<div class="set-row">' +
+                '<span class="muted">SET ' + (si + 1) + "</span>" +
+                '<input type="number" min="0" step="2.5" value="' + s.weight + '" data-mi="' + mi + '" data-si="' + si + '" data-k="weight" />' +
+                '<input type="number" min="1" value="' + s.reps + '" data-mi="' + mi + '" data-si="' + si + '" data-k="reps" />' +
+                '<button type="button" class="done-btn ' + (s.done ? "done" : "") + '" data-done-mi="' + mi + '" data-done-si="' + si + '">' + (s.done ? "済" : "完了") + "</button>" +
+              "</div>"
+            );
+          }).join("");
+          return '<div class="quest-item"><div class="quest-head"><strong>' + item.name + '</strong><span class="muted">' + item.part + '</span></div><div class="sets">' + setHtml + "</div></div>";
+        }).join("");
+
+        wrap.querySelectorAll("input[data-k]").forEach(function (inp) {
+          inp.addEventListener("change", function () {
+            const mi = Number(inp.dataset.mi);
+            const si = Number(inp.dataset.si);
+            currentMenu[mi].sets[si][inp.dataset.k] = Math.max(0, Number(inp.value) || 0);
+            updateVolumePreview();
+          });
+        });
+
+        wrap.querySelectorAll("button[data-done-mi]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const mi = Number(btn.dataset.doneMi);
+            const si = Number(btn.dataset.doneSi);
+            currentMenu[mi].sets[si].done = !currentMenu[mi].sets[si].done;
+            renderQuest();
+          });
+        });
+
+        updateVolumePreview();
+      }
+
+      function updateVolumePreview() {
+        let total = 0;
+        currentMenu.forEach(function (item) {
+          item.sets.forEach(function (s) {
+            total += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+          });
+        });
+        document.getElementById("volumePreview").textContent = "予定総ボリューム: " + total.toLocaleString() + " kg";
+      }
+
+      function completeWorkout() {
+        const gym = getActiveGym();
+        const beforeLv = {};
+        PARTS.forEach(function (p) { beforeLv[p] = calcLevel(state.parts[p].volume).lv; });
+
+        let totalVol = 0;
+        const partVols = {};
+
+        currentMenu.forEach(function (item) {
+          const doneSets = item.sets.filter(function (s) { return s.done; });
+          if (!doneSets.length) return;
+          let maxW = 0, maxR = 0;
+          doneSets.forEach(function (s) {
+            const vol = (Number(s.weight) || 0) * (Number(s.reps) || 0);
+            totalVol += vol;
+            partVols[item.part] = (partVols[item.part] || 0) + vol;
+            if (s.weight > maxW) maxW = s.weight;
+            if (s.reps > maxR) maxR = s.reps;
+          });
+          const m = gym && gym.machines ? gym.machines.find(function (x) { return x.id === item.machineId; }) : null;
+          if (m) {
+            if (maxW > 0) m.weight = maxW;
+            if (maxR > 0) m.reps = maxR;
+          }
+        });
+
+        if (totalVol === 0) {
+          showToast("「完了」にしたセットがありません");
+          return;
+        }
+
+        Object.keys(partVols).forEach(function (p) {
+          state.parts[p].volume += partVols[p];
+        });
+
+        const leveledUp = PARTS.filter(function (p) {
+          return calcLevel(state.parts[p].volume).lv > beforeLv[p];
+        });
+
+        state.history.unshift({
+          date: new Date().toLocaleString("ja-JP"),
+          gym: gym ? gym.name : "ジム",
+          totalVol: totalVol,
+          partVols: partVols
+        });
+        state.history = state.history.slice(0, 50);
+
+        saveState();
+        renderParts();
+        renderMachines();
+        renderHistory();
+        generateMenu();
+        showToast(leveledUp.length ? "LEVEL UP! " + leveledUp.join("・") : "完了! +" + totalVol.toLocaleString() + "kg");
+      }
+
+      function renderParts() {
+        document.getElementById("partsGrid").innerHTML = PARTS.map(function (part) {
+          const vol = (state.parts[part] && state.parts[part].volume) || 0;
+          const info = calcLevel(vol);
+          return (
+            '<div class="card"><div class="part-top"><strong>' + part + '</strong><span class="lv-badge">Lv.' + info.lv + '</span></div>' +
+            '<div class="bar"><div style="width:' + info.pct + '%"></div></div>' +
+            '<div class="muted">総ボリューム: ' + vol.toLocaleString() + " kg（次Lvまで " + (info.need - info.current) + " kg）</div></div>"
+          );
+        }).join("");
+      }
+
+      function renderMachines() {
+        const gym = getActiveGym();
+        const wrap = document.getElementById("machineList");
+        const list = gym && gym.machines ? gym.machines : [];
+        if (!list.length) {
+          wrap.innerHTML = '<p class="muted">マシン未登録</p>';
+          return;
+        }
+        wrap.innerHTML = list.map(function (m) {
+          return (
+            '<div class="list-item"><div><strong>' + m.name + '</strong> <span class="muted">[' + m.part + ']</span><br />' +
+            '<span class="muted">基準: ' + m.weight + "kg × " + m.reps + "回 × " + m.sets + "セット</span></div>" +
+            '<button type="button" class="btn-ghost" data-del="' + m.id + '">削除</button></div>'
+          );
+        }).join("");
+        wrap.querySelectorAll("button[data-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (!gym) return;
+            gym.machines = gym.machines.filter(function (m) { return m.id !== btn.dataset.del; });
+            saveState();
+            renderMachines();
+            generateMenu();
+          });
+        });
+      }
+
+      function renderHistory() {
+        const wrap = document.getElementById("historyList");
+        if (!state.history.length) {
+          wrap.innerHTML = '<p class="muted">まだ履歴がありません</p>';
+          return;
+        }
+        wrap.innerHTML = state.history.map(function (h) {
+          const parts = Object.keys(h.partVols || {}).map(function (k) { return k + ":" + h.partVols[k]; }).join(" / ");
+          return '<div class="list-item"><div><strong>' + h.gym + "</strong> - " + Number(h.totalVol).toLocaleString() + ' kg<br /><span class="muted">' + h.date + '</span></div><span class="muted">' + parts + "</span></div>";
+        }).join("");
+      }
+
+      document.querySelectorAll(".tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("active"); });
+          document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      document.getElementById("gymSelect").addEventListener("change", function (e) {
+        state.activeGymId = e.target.value;
+        saveState();
+        renderMachines();
+        generateMenu();
+      });
+      document.getElementById("focusSelect").addEventListener("change", generateMenu);
+      document.getElementById("newMenuBtn").addEventListener("click", generateMenu);
+      document.getElementById("completeBtn").addEventListener("click", completeWorkout);
+
+      document.getElementById("addGymBtn").addEventListener("click", function () {
+        const name = document.getElementById("newGymName").value.trim();
+        if (!name) return;
+        const id = "gym-" + Date.now();
+        state.gyms.push({ id: id, name: name, machines: [] });
+        state.activeGymId = id;
+        document.getElementById("newGymName").value = "";
+        saveState();
+        renderGymsSelect();
+        renderMachines();
+        generateMenu();
+        showToast("ジム追加: " + name);
+      });
+
+      document.getElementById("addMachineBtn").addEventListener("click", function () {
+        const gym = getActiveGym();
+        const name = document.getElementById("machineName").value.trim();
+        if (!gym || !name) return;
+        gym.machines.push({
+          id: "m-" + Date.now(),
+          name: name,
+          part: document.getElementById("machinePart").value,
+          weight: Number(document.getElementById("machineWeight").value) || 0,
+          reps: Number(document.getElementById("machineReps").value) || 10,
+          sets: Number(document.getElementById("machineSets").value) || 3
+        });
+        document.getElementById("machineName").value = "";
+        saveState();
+        renderMachines();
+        generateMenu();
+        showToast("マシン追加: " + name);
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", function () {
+        const box = document.getElementById("jsonBox");
+        box.value = JSON.stringify(state, null, 2);
+        showToast("JSONを表示しました");
+      });
+
+      document.getElementById("importBtn").addEventListener("click", function () {
+        try {
+          const parsed = JSON.parse(document.getElementById("jsonBox").value);
+          const base = makeDefaultData();
+          state = {
+            activeGymId: parsed.activeGymId || base.activeGymId,
+            parts: Object.assign({}, base.parts, parsed.parts || {}),
+            gyms: Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms,
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+          saveState();
+          renderGymsSelect();
+          renderParts();
+          renderMachines();
+          renderHistory();
+          generateMenu();
+          showToast("復元しました");
+        } catch (e) {
+          showToast("JSONが正しくありません");
+        }
+      });
+
+      renderGymsSelect();
+      renderParts();
+      renderMachines();
+      renderHistory();
+      generateMenu();
+    })();
+  </script>
+</body>
+</html>
