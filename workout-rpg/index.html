@@ -17,6 +17,7 @@
       --pink: #ec4899;
       --emerald: #10b981;
       --amber: #f59e0b;
+      --rose: #fb7185;
     }
 
     * { box-sizing: border-box; }
@@ -107,6 +108,13 @@
       font-weight: 700;
       color: #03150e;
       width: 100%;
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      font-weight: 700;
     }
 
     .btn-ghost { background: rgba(255, 255, 255, 0.05); }
@@ -274,7 +282,7 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 0.78rem;
       cursor: pointer;
     }
@@ -340,6 +348,13 @@
       background: var(--panel-2);
       border: 1px solid var(--line);
       margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .stats-bar {
@@ -410,6 +425,18 @@
       margin-top: 2px;
     }
 
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 12px 0;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -444,6 +471,19 @@
       padding: 10px;
     }
 
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      background: var(--violet);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     #errBox {
       display: none;
       background: #3b0d18;
@@ -470,7 +510,7 @@
         </div>
         <div>
           <h1>GYM RPG</h1>
-          <p>12部位育成・複合部位EXP・1RM・レーダーチャート</p>
+          <p>12部位育成・カスタムメニュー・振り返り登録・JSON復元</p>
         </div>
       </div>
       <div class="toolbar">
@@ -481,6 +521,7 @@
 
     <nav class="tabs">
       <button class="tab active" data-tab="quest" type="button">今日のクエスト</button>
+      <button class="tab" data-tab="menus" type="button">メニュー作成</button>
       <button class="tab" data-tab="status" type="button">部位ステータス</button>
       <button class="tab" data-tab="calendar" type="button">カレンダー</button>
       <button class="tab" data-tab="gyms" type="button">ジム・マシン</button>
@@ -492,10 +533,40 @@
       <div class="card">
         <div class="row-inline">
           <select id="focusSelect"></select>
+          <select id="savedMenuSelect" title="保存したメニューを呼び出し"></select>
           <span class="muted" id="volumePreview">予定総ボリューム: 0 kg</span>
         </div>
         <div id="questList"></div>
+
+        <!-- 振り返り（過去日）登録 -->
+        <div class="date-bar">
+          <label for="workoutDateInput" style="font-weight:700;font-size:0.86rem;">📅 実施日（過去日もOK）:</label>
+          <input type="date" id="workoutDateInput" />
+          <span class="muted">入れ忘れた日は日付を変えて登録できます</span>
+        </div>
+
         <button class="btn-success" id="completeBtn" type="button">完了（メイン100%・サブ50% EXP付与＆1RM更新）</button>
+      </div>
+    </section>
+
+    <!-- メニュー作成・保存 -->
+    <section id="tab-menus" class="panel">
+      <div class="card">
+        <h3 id="menuFormTitle">オリジナルメニュー作成・保存</h3>
+        <div class="row-inline">
+          <input id="customMenuName" placeholder="例: 胸・三頭の日 / 上半身A" style="flex:1;min-width:200px;" />
+        </div>
+        <div class="muted" style="margin-bottom:6px;">このメニューに入れるマシンを選んでください（選択中のジムのマシン）:</div>
+        <div class="sub-parts-grid" id="menuMachineChecks"></div>
+        <div class="btn-group">
+          <button class="btn-primary" id="saveCustomMenuBtn" type="button">メニューを保存</button>
+          <button class="btn-ghost" id="cancelMenuEditBtn" type="button" style="display:none;">編集キャンセル</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>保存済みメニュー一覧</h3>
+        <div id="savedMenuList"></div>
       </div>
     </section>
 
@@ -538,7 +609,7 @@
           <button class="btn-ghost" id="nextMonthBtn" type="button">▶</button>
         </div>
         <div class="cal-grid" id="calGrid"></div>
-        <p class="muted" style="margin:10px 0 0;">※トレーニングを完了すると、その日に「🔥」マークがつきます。</p>
+        <p class="muted" style="margin:10px 0 0;">※トレーニングを完了すると、選んだ実施日に「🔥」マークがつきます。</p>
       </div>
     </section>
 
@@ -553,17 +624,20 @@
       </div>
 
       <div class="card">
-        <h3>マシン追加（複数部位に対応）</h3>
+        <h3 id="machineFormTitle">マシン追加（複数部位に対応）</h3>
         <div class="row-inline">
           <input id="machineName" placeholder="例: ベンチプレス" />
           <select id="machinePart" title="メイン部位"></select>
-          <input id="machineWeight" type="number" min="0" step="2.5" value="40" style="width:90px" title="基準重量(kg)" />
+          <input id="machineWeight" type="number" min="0" step="0.5" value="40" style="width:92px" title="基準重量(kg)" />
           <input id="machineReps" type="number" min="1" value="10" style="width:76px" title="回数" />
-          <input id="machineSets" type="number" min="1" max="8" value="3" style="width:72px" title="セット数" />
+          <input id="machineSets" type="number" min="1" max="10" value="3" style="width:72px" title="セット数" />
         </div>
         <div class="muted" style="margin-bottom:4px;">サブで効く部位（複数選択OK・EXP 50%入ります）:</div>
         <div class="sub-parts-grid" id="subPartsWrap"></div>
-        <button class="btn-primary" id="addMachineBtn" type="button" style="margin-bottom:14px;">このマシンを追加</button>
+        <div class="btn-group" style="margin-bottom:14px;">
+          <button class="btn-primary" id="addMachineBtn" type="button">このマシンを追加</button>
+          <button class="btn-ghost" id="cancelMachineEditBtn" type="button" style="display:none;">編集キャンセル</button>
+        </div>
         <div id="machineList"></div>
       </div>
     </section>
@@ -575,12 +649,18 @@
         <div id="historyList"></div>
       </div>
       <div class="card">
-        <h3>JSONバックアップ</h3>
+        <h3>JSONファイル バックアップ＆復元</h3>
+        <p class="muted" style="margin-top:0;">機種変更やアップデート前にファイルで保存しておけば、いつでも完全に復元できます。</p>
         <div class="row-inline">
-          <button class="btn-ghost" id="exportBtn" type="button">JSON表示</button>
-          <button class="btn-primary" id="importBtn" type="button">JSON復元</button>
+          <button class="btn-primary" id="downloadJsonBtn" type="button">JSONファイル保存</button>
+          <label class="file-label" for="jsonFileInput">JSONファイル復元</label>
+          <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
         </div>
-        <textarea id="jsonBox" placeholder="ここにJSONを貼り付けて復元できます"></textarea>
+        <div class="row-inline">
+          <button class="btn-ghost" id="exportBtn" type="button">JSONテキスト表示</button>
+          <button class="btn-ghost" id="importBtn" type="button">テキストから復元</button>
+        </div>
+        <textarea id="jsonBox" placeholder="ここにJSONを貼り付けて復元することもできます"></textarea>
       </div>
     </section>
   </div>
@@ -597,7 +677,6 @@
 
       const STORAGE_KEY = "gym_rpg_v2_data";
 
-      // 12部位の定義
       const PARTS = [
         "大胸筋", "背中", "僧帽筋", "肩",
         "上腕二頭筋", "上腕三頭筋", "前腕",
@@ -605,7 +684,6 @@
         "大腿四頭筋", "ハムストリングス", "お尻", "ふくらはぎ"
       ];
 
-      // 古い6部位データからの自動変換マップ
       const LEGACY_MAP = {
         "胸": "大胸筋",
         "腕": "上腕二頭筋",
@@ -670,45 +748,50 @@
               ]
             }
           ],
+          savedMenus: [],
           history: []
         };
       }
 
-      function loadState() {
+      function normalizeState(parsed) {
         const base = makeDefaultData();
+        const mergedParts = {};
+        PARTS.forEach(function (p) { mergedParts[p] = { volume: 0 }; });
+
+        if (parsed && parsed.parts) {
+          Object.keys(parsed.parts).forEach(function (k) {
+            const target = normalizePart(k);
+            if (mergedParts[target]) {
+              mergedParts[target].volume += Number(parsed.parts[k].volume) || 0;
+            }
+          });
+        }
+
+        const gyms = parsed && Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms;
+        gyms.forEach(function (g) {
+          if (!Array.isArray(g.machines)) g.machines = [];
+          g.machines.forEach(function (m) {
+            m.part = normalizePart(m.part);
+            if (!Array.isArray(m.subParts)) m.subParts = [];
+          });
+        });
+
+        return {
+          activeGymId: (parsed && parsed.activeGymId) || base.activeGymId,
+          parts: mergedParts,
+          gyms: gyms,
+          savedMenus: parsed && Array.isArray(parsed.savedMenus) ? parsed.savedMenus : [],
+          history: parsed && Array.isArray(parsed.history) ? parsed.history : []
+        };
+      }
+
+      function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return base;
-          const parsed = JSON.parse(raw);
-          const mergedParts = {};
-          PARTS.forEach(function (p) { mergedParts[p] = { volume: 0 }; });
-
-          if (parsed.parts) {
-            Object.keys(parsed.parts).forEach(function (k) {
-              const target = normalizePart(k);
-              if (mergedParts[target]) {
-                mergedParts[target].volume += Number(parsed.parts[k].volume) || 0;
-              }
-            });
-          }
-
-          const gyms = Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms;
-          gyms.forEach(function (g) {
-            if (!Array.isArray(g.machines)) g.machines = [];
-            g.machines.forEach(function (m) {
-              m.part = normalizePart(m.part);
-              if (!Array.isArray(m.subParts)) m.subParts = [];
-            });
-          });
-
-          return {
-            activeGymId: parsed.activeGymId || base.activeGymId,
-            parts: mergedParts,
-            gyms: gyms,
-            history: Array.isArray(parsed.history) ? parsed.history : []
-          };
+          if (!raw) return makeDefaultData();
+          return normalizeState(JSON.parse(raw));
         } catch (e) {
-          return base;
+          return makeDefaultData();
         }
       }
 
@@ -735,6 +818,12 @@
       let state = loadState();
       let currentMenu = [];
       let calDate = new Date();
+      let editingMachineId = null;
+      let editingMenuId = null;
+
+      function getActiveGym() {
+        return state.gyms.find(function (g) { return g.id === state.activeGymId; }) || state.gyms[0];
+      }
 
       function populatePartControls() {
         const focusSel = document.getElementById("focusSelect");
@@ -753,16 +842,33 @@
         subWrap.innerHTML = PARTS.map(function (p) {
           return '<label class="sub-check"><input type="checkbox" value="' + p + '">' + PART_META[p].icon + ' ' + p + '</label>';
         }).join("");
+
+        document.getElementById("workoutDateInput").value = getDateKey(new Date());
       }
 
-      function getActiveGym() {
-        return state.gyms.find(function (g) { return g.id === state.activeGymId; }) || state.gyms[0];
+      function machinesToMenuItems(machines) {
+        return machines.map(function (m) {
+          const sets = [];
+          const count = m.sets || 3;
+          for (let i = 0; i < count; i++) {
+            sets.push({ weight: m.weight || 0, reps: m.reps || 10, done: false });
+          }
+          return {
+            machineId: m.id,
+            name: m.name,
+            part: m.part,
+            subParts: m.subParts || [],
+            best1RM: m.best1RM || calc1RM(m.weight, m.reps),
+            sets: sets
+          };
+        });
       }
 
       function generateMenu() {
         const gym = getActiveGym();
         const focus = document.getElementById("focusSelect").value;
         const machines = (gym && gym.machines ? gym.machines : []).slice();
+        document.getElementById("savedMenuSelect").value = "";
         if (!machines.length) {
           currentMenu = [];
           renderQuest();
@@ -781,22 +887,25 @@
           const lvB = calcLevel((state.parts[b.part] && state.parts[b.part].volume) || 0).lv;
           return lvA !== lvB ? lvA - lvB : Math.random() - 0.5;
         });
-        currentMenu = pool.slice(0, 4).map(function (m) {
-          const sets = [];
-          const count = m.sets || 3;
-          for (let i = 0; i < count; i++) {
-            sets.push({ weight: m.weight || 0, reps: m.reps || 10, done: false });
-          }
-          return {
-            machineId: m.id,
-            name: m.name,
-            part: m.part,
-            subParts: m.subParts || [],
-            best1RM: m.best1RM || calc1RM(m.weight, m.reps),
-            sets: sets
-          };
-        });
+        currentMenu = machinesToMenuItems(pool.slice(0, 4));
         renderQuest();
+      }
+
+      function loadSavedMenuById(menuId) {
+        const menu = state.savedMenus.find(function (x) { return x.id === menuId; });
+        if (!menu) return;
+        const gym = getActiveGym();
+        const list = gym && gym.machines ? gym.machines : [];
+        const picked = menu.machineIds.map(function (id) {
+          return list.find(function (m) { return m.id === id; });
+        }).filter(Boolean);
+        if (!picked.length) {
+          showToast("現在のジムに該当マシンがありません");
+          return;
+        }
+        currentMenu = machinesToMenuItems(picked);
+        renderQuest();
+        showToast("メニュー読込: " + menu.name);
       }
 
       function renderGymsSelect() {
@@ -804,6 +913,92 @@
         sel.innerHTML = state.gyms.map(function (g) {
           return '<option value="' + g.id + '"' + (g.id === state.activeGymId ? " selected" : "") + ">" + g.name + "</option>";
         }).join("");
+      }
+
+      function renderSavedMenusUI() {
+        const sel = document.getElementById("savedMenuSelect");
+        sel.innerHTML = '<option value="">保存メニューを呼ぶ...</option>' +
+          state.savedMenus.map(function (m) {
+            return '<option value="' + m.id + '">' + m.name + ' (' + m.machineIds.length + '種目)</option>';
+          }).join("");
+
+        const gym = getActiveGym();
+        const machines = gym && gym.machines ? gym.machines : [];
+        const checkWrap = document.getElementById("menuMachineChecks");
+        if (!machines.length) {
+          checkWrap.innerHTML = '<span class="muted">先に「ジム・マシン」タブでマシンを追加してください。</span>';
+        } else {
+          checkWrap.innerHTML = machines.map(function (m) {
+            return '<label class="sub-check"><input type="checkbox" value="' + m.id + '">' + PART_META[m.part].icon + ' ' + m.name + '</label>';
+          }).join("");
+        }
+
+        const listWrap = document.getElementById("savedMenuList");
+        if (!state.savedMenus.length) {
+          listWrap.innerHTML = '<p class="muted">まだ保存されたメニューがありません。</p>';
+          return;
+        }
+        listWrap.innerHTML = state.savedMenus.map(function (menu) {
+          const names = menu.machineIds.map(function (id) {
+            for (let i = 0; i < state.gyms.length; i++) {
+              const found = (state.gyms[i].machines || []).find(function (x) { return x.id === id; });
+              if (found) return found.name;
+            }
+            return null;
+          }).filter(Boolean).join(" / ");
+          return (
+            '<div class="list-item">' +
+              '<div><strong>' + menu.name + '</strong><br><span class="muted">' + (names || "種目なし") + '</span></div>' +
+              '<div class="btn-group">' +
+                '<button type="button" class="btn-primary" data-use-menu="' + menu.id + '">使う</button>' +
+                '<button type="button" class="btn-ghost" data-edit-menu="' + menu.id + '">編集</button>' +
+                '<button type="button" class="btn-danger" data-del-menu="' + menu.id + '">削除</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        listWrap.querySelectorAll("button[data-use-menu]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            loadSavedMenuById(btn.dataset.useMenu);
+            switchTab("quest");
+          });
+        });
+
+        listWrap.querySelectorAll("button[data-edit-menu]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const menu = state.savedMenus.find(function (x) { return x.id === btn.dataset.editMenu; });
+            if (!menu) return;
+            editingMenuId = menu.id;
+            document.getElementById("menuFormTitle").textContent = "メニュー編集中: " + menu.name;
+            document.getElementById("customMenuName").value = menu.name;
+            document.getElementById("saveCustomMenuBtn").textContent = "変更を保存";
+            document.getElementById("cancelMenuEditBtn").style.display = "inline-block";
+            document.querySelectorAll("#menuMachineChecks input[type=checkbox]").forEach(function (cb) {
+              cb.checked = menu.machineIds.indexOf(cb.value) >= 0;
+            });
+          });
+        });
+
+        listWrap.querySelectorAll("button[data-del-menu]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.savedMenus = state.savedMenus.filter(function (x) { return x.id !== btn.dataset.delMenu; });
+            saveState();
+            renderSavedMenusUI();
+            showToast("メニューを削除しました");
+          });
+        });
+      }
+
+      function resetMenuForm() {
+        editingMenuId = null;
+        document.getElementById("menuFormTitle").textContent = "オリジナルメニュー作成・保存";
+        document.getElementById("customMenuName").value = "";
+        document.getElementById("saveCustomMenuBtn").textContent = "メニューを保存";
+        document.getElementById("cancelMenuEditBtn").style.display = "none";
+        document.querySelectorAll("#menuMachineChecks input[type=checkbox]").forEach(function (cb) {
+          cb.checked = false;
+        });
       }
 
       function renderQuest() {
@@ -827,7 +1022,7 @@
             return (
               '<div class="set-row">' +
                 '<span class="muted">SET ' + (si + 1) + "</span>" +
-                '<input type="number" min="0" step="2.5" value="' + s.weight + '" data-mi="' + mi + '" data-si="' + si + '" data-k="weight" />' +
+                '<input type="number" min="0" step="0.5" value="' + s.weight + '" data-mi="' + mi + '" data-si="' + si + '" data-k="weight" />' +
                 '<input type="number" min="1" value="' + s.reps + '" data-mi="' + mi + '" data-si="' + si + '" data-k="reps" />' +
                 '<button type="button" class="done-btn ' + (s.done ? "done" : "") + '" data-done-mi="' + mi + '" data-done-si="' + si + '">' + (s.done ? "済" : "完了") + "</button>" +
               "</div>"
@@ -908,10 +1103,8 @@
             if (rm > max1RM) max1RM = rm;
           });
 
-          // メイン部位に100%
           partVols[item.part] = (partVols[item.part] || 0) + itemVol;
 
-          // サブ部位に50%
           (item.subParts || []).forEach(function (sp) {
             if (sp !== item.part && PARTS.indexOf(sp) >= 0) {
               partVols[sp] = (partVols[sp] || 0) + Math.round(itemVol * 0.5);
@@ -942,15 +1135,22 @@
           return calcLevel(state.parts[p].volume).lv > beforeLv[p];
         });
 
+        const chosenKey = document.getElementById("workoutDateInput").value || getDateKey(new Date());
         const now = new Date();
+        const isToday = chosenKey === getDateKey(now);
+        const displayDate = isToday ? now.toLocaleString("ja-JP") : (chosenKey.replace(/-/g, "/") + " (振り返り登録)");
+
         state.history.unshift({
-          date: now.toLocaleString("ja-JP"),
-          dateKey: getDateKey(now),
+          date: displayDate,
+          dateKey: chosenKey,
           gym: gym ? gym.name : "ジム",
           totalVol: totalVol,
           partVols: partVols
         });
-        state.history = state.history.slice(0, 200);
+        state.history.sort(function (a, b) {
+          return (b.dateKey || "").localeCompare(a.dateKey || "");
+        });
+        state.history = state.history.slice(0, 300);
 
         saveState();
         renderParts();
@@ -964,11 +1164,10 @@
         } else if (newRecords) {
           showToast("推定1RM新記録更新! +" + totalVol.toLocaleString() + "kg");
         } else {
-          showToast("完了! +" + totalVol.toLocaleString() + "kg (サブ部位にもEXP付与!)");
+          showToast(chosenKey + " に登録完了! +" + totalVol.toLocaleString() + "kg");
         }
       }
 
-      // 12角形レーダーチャート
       function renderRadarChart() {
         const size = 250;
         const cx = size / 2;
@@ -1009,7 +1208,6 @@
           '</svg>';
       }
 
-      // 育成シルエット（12部位反映）
       function renderBodyMap() {
         function op(part) {
           const lv = calcLevel((state.parts[part] && state.parts[part].volume) || 0).lv;
@@ -1018,25 +1216,17 @@
         document.getElementById("bodyMapWrap").innerHTML =
           '<svg width="170" height="235" viewBox="0 0 170 235">' +
             '<circle cx="85" cy="22" r="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>' +
-            // 僧帽筋
             '<polygon points="62,42 85,35 108,42 98,48 72,48" fill="#c084fc" fill-opacity="' + op("僧帽筋") + '" stroke="#c084fc" stroke-width="1"/>' +
-            // 肩
             '<ellipse cx="47" cy="54" rx="13" ry="11" fill="#f59e0b" fill-opacity="' + op("肩") + '" stroke="#f59e0b" stroke-width="1.2"/>' +
             '<ellipse cx="123" cy="54" rx="13" ry="11" fill="#f59e0b" fill-opacity="' + op("肩") + '" stroke="#f59e0b" stroke-width="1.2"/>' +
-            // 大胸筋
             '<rect x="57" y="48" width="56" height="26" rx="7" fill="#38bdf8" fill-opacity="' + op("大胸筋") + '" stroke="#38bdf8" stroke-width="1.2"/>' +
-            // 腹筋
             '<rect x="64" y="77" width="42" height="38" rx="6" fill="#fb7185" fill-opacity="' + op("腹筋") + '" stroke="#fb7185" stroke-width="1.2"/>' +
-            // 上腕（二頭・三頭）
             '<rect x="31" y="66" width="14" height="28" rx="6" fill="#ec4899" fill-opacity="' + op("上腕二頭筋") + '" stroke="#ec4899" stroke-width="1.2"/>' +
             '<rect x="125" y="66" width="14" height="28" rx="6" fill="#ec4899" fill-opacity="' + op("上腕二頭筋") + '" stroke="#ec4899" stroke-width="1.2"/>' +
-            // 前腕
             '<rect x="29" y="96" width="12" height="26" rx="5" fill="#fb923c" fill-opacity="' + op("前腕") + '" stroke="#fb923c" stroke-width="1.2"/>' +
             '<rect x="129" y="96" width="12" height="26" rx="5" fill="#fb923c" fill-opacity="' + op("前腕") + '" stroke="#fb923c" stroke-width="1.2"/>' +
-            // 大腿四頭筋
             '<rect x="59" y="120" width="22" height="46" rx="8" fill="#10b981" fill-opacity="' + op("大腿四頭筋") + '" stroke="#10b981" stroke-width="1.2"/>' +
             '<rect x="89" y="120" width="22" height="46" rx="8" fill="#10b981" fill-opacity="' + op("大腿四頭筋") + '" stroke="#10b981" stroke-width="1.2"/>' +
-            // ふくらはぎ
             '<rect x="61" y="170" width="18" height="40" rx="7" fill="#4ade80" fill-opacity="' + op("ふくらはぎ") + '" stroke="#4ade80" stroke-width="1.2"/>' +
             '<rect x="91" y="170" width="18" height="40" rx="7" fill="#4ade80" fill-opacity="' + op("ふくらはぎ") + '" stroke="#4ade80" stroke-width="1.2"/>' +
             '<text x="85" y="226" text-anchor="middle" fill="#8ea4c8" font-size="10">※各部位のLvで色が濃くなります</text>' +
@@ -1114,6 +1304,20 @@
         document.getElementById("statTotalDays").textContent = activeDaysSet.size + "日";
       }
 
+      function resetMachineForm() {
+        editingMachineId = null;
+        document.getElementById("machineFormTitle").textContent = "マシン追加（複数部位に対応）";
+        document.getElementById("machineName").value = "";
+        document.getElementById("machineWeight").value = "40";
+        document.getElementById("machineReps").value = "10";
+        document.getElementById("machineSets").value = "3";
+        document.getElementById("addMachineBtn").textContent = "このマシンを追加";
+        document.getElementById("cancelMachineEditBtn").style.display = "none";
+        document.querySelectorAll("#subPartsWrap input[type=checkbox]").forEach(function (cb) {
+          cb.checked = false;
+        });
+      }
+
       function renderMachines() {
         const gym = getActiveGym();
         const wrap = document.getElementById("machineList");
@@ -1137,16 +1341,43 @@
                 '<span class="muted">基準: ' + m.weight + "kg × " + m.reps + "回 × " + m.sets + 'セット</span> ' +
                 '<span class="rm-pill">自己ベスト推定1RM: ' + rm + 'kg</span></div>' +
               '</div>' +
-              '<button type="button" class="btn-ghost" data-del="' + m.id + '">削除</button>' +
+              '<div class="btn-group">' +
+                '<button type="button" class="btn-primary" data-edit="' + m.id + '">編集</button>' +
+                '<button type="button" class="btn-danger" data-del="' + m.id + '">削除</button>' +
+              '</div>' +
             '</div>'
           );
         }).join("");
+
+        wrap.querySelectorAll("button[data-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (!gym) return;
+            const m = gym.machines.find(function (x) { return x.id === btn.dataset.edit; });
+            if (!m) return;
+            editingMachineId = m.id;
+            document.getElementById("machineFormTitle").textContent = "マシン編集中: " + m.name;
+            document.getElementById("machineName").value = m.name;
+            document.getElementById("machinePart").value = m.part;
+            document.getElementById("machineWeight").value = m.weight;
+            document.getElementById("machineReps").value = m.reps;
+            document.getElementById("machineSets").value = m.sets;
+            document.querySelectorAll("#subPartsWrap input[type=checkbox]").forEach(function (cb) {
+              cb.checked = (m.subParts || []).indexOf(cb.value) >= 0;
+            });
+            document.getElementById("addMachineBtn").textContent = "変更を保存";
+            document.getElementById("cancelMachineEditBtn").style.display = "inline-block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
         wrap.querySelectorAll("button[data-del]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             if (!gym) return;
             gym.machines = gym.machines.filter(function (m) { return m.id !== btn.dataset.del; });
+            if (editingMachineId === btn.dataset.del) resetMachineForm();
             saveState();
             renderMachines();
+            renderSavedMenusUI();
             generateMenu();
           });
         });
@@ -1164,22 +1395,34 @@
         }).join("");
       }
 
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".panel").forEach(function (p) {
+          p.classList.toggle("active", p.id === "tab-" + tabName);
+        });
+      }
+
       document.querySelectorAll(".tab").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("active"); });
-          document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
-          btn.classList.add("active");
-          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+          switchTab(btn.dataset.tab);
         });
       });
 
       document.getElementById("gymSelect").addEventListener("change", function (e) {
         state.activeGymId = e.target.value;
+        resetMachineForm();
         saveState();
         renderMachines();
+        renderSavedMenusUI();
         generateMenu();
       });
+
       document.getElementById("focusSelect").addEventListener("change", generateMenu);
+      document.getElementById("savedMenuSelect").addEventListener("change", function (e) {
+        if (e.target.value) loadSavedMenuById(e.target.value);
+      });
       document.getElementById("newMenuBtn").addEventListener("click", generateMenu);
       document.getElementById("completeBtn").addEventListener("click", completeWorkout);
 
@@ -1199,9 +1442,11 @@
         state.gyms.push({ id: id, name: name, machines: [] });
         state.activeGymId = id;
         document.getElementById("newGymName").value = "";
+        resetMachineForm();
         saveState();
         renderGymsSelect();
         renderMachines();
+        renderSavedMenusUI();
         generateMenu();
         showToast("ジム追加: " + name);
       });
@@ -1214,25 +1459,122 @@
         const subParts = [];
         document.querySelectorAll("#subPartsWrap input[type=checkbox]:checked").forEach(function (cb) {
           if (cb.value !== mainPart) subParts.push(cb.value);
-          cb.checked = false;
         });
-        const w = Number(document.getElementById("machineWeight").value) || 0;
-        const r = Number(document.getElementById("machineReps").value) || 10;
-        gym.machines.push({
-          id: "m-" + Date.now(),
-          name: name,
-          part: mainPart,
-          subParts: subParts,
-          weight: w,
-          reps: r,
-          sets: Number(document.getElementById("machineSets").value) || 3,
-          best1RM: calc1RM(w, r)
-        });
-        document.getElementById("machineName").value = "";
+        const w = Math.max(0, Number(document.getElementById("machineWeight").value) || 0);
+        const r = Math.max(1, Number(document.getElementById("machineReps").value) || 10);
+        const s = Math.max(1, Number(document.getElementById("machineSets").value) || 3);
+
+        if (editingMachineId) {
+          const target = gym.machines.find(function (x) { return x.id === editingMachineId; });
+          if (target) {
+            target.name = name;
+            target.part = mainPart;
+            target.subParts = subParts;
+            target.weight = w;
+            target.reps = r;
+            target.sets = s;
+            const rm = calc1RM(w, r);
+            if (rm > (target.best1RM || 0)) target.best1RM = rm;
+          }
+          showToast("マシンを更新しました: " + name);
+        } else {
+          gym.machines.push({
+            id: "m-" + Date.now(),
+            name: name,
+            part: mainPart,
+            subParts: subParts,
+            weight: w,
+            reps: r,
+            sets: s,
+            best1RM: calc1RM(w, r)
+          });
+          showToast("マシン追加: " + name);
+        }
+
+        resetMachineForm();
         saveState();
         renderMachines();
+        renderSavedMenusUI();
         generateMenu();
-        showToast("マシン追加: " + name);
+      });
+
+      document.getElementById("cancelMachineEditBtn").addEventListener("click", resetMachineForm);
+
+      document.getElementById("saveCustomMenuBtn").addEventListener("click", function () {
+        const name = document.getElementById("customMenuName").value.trim();
+        if (!name) {
+          showToast("メニュー名を入力してください");
+          return;
+        }
+        const ids = [];
+        document.querySelectorAll("#menuMachineChecks input[type=checkbox]:checked").forEach(function (cb) {
+          ids.push(cb.value);
+        });
+        if (!ids.length) {
+          showToast("マシンを1つ以上選んでください");
+          return;
+        }
+
+        if (editingMenuId) {
+          const target = state.savedMenus.find(function (x) { return x.id === editingMenuId; });
+          if (target) {
+            target.name = name;
+            target.machineIds = ids;
+          }
+          showToast("メニューを更新しました: " + name);
+        } else {
+          state.savedMenus.push({
+            id: "menu-" + Date.now(),
+            name: name,
+            machineIds: ids
+          });
+          showToast("メニューを保存しました: " + name);
+        }
+
+        resetMenuForm();
+        saveState();
+        renderSavedMenusUI();
+      });
+
+      document.getElementById("cancelMenuEditBtn").addEventListener("click", resetMenuForm);
+
+      // JSONファイル保存（ダウンロード）
+      document.getElementById("downloadJsonBtn").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "gym-rpg-backup-" + getDateKey(new Date()) + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("JSONファイルを保存しました");
+      });
+
+      // JSONファイル読み込み（復元）
+      document.getElementById("jsonFileInput").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            state = normalizeState(JSON.parse(reader.result));
+            saveState();
+            renderGymsSelect();
+            renderParts();
+            renderCalendar();
+            renderMachines();
+            renderSavedMenusUI();
+            renderHistory();
+            generateMenu();
+            showToast("JSONファイルから復元しました！");
+          } catch (err) {
+            showToast("JSONファイルが正しくありません");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
       });
 
       document.getElementById("exportBtn").addEventListener("click", function () {
@@ -1243,27 +1585,13 @@
 
       document.getElementById("importBtn").addEventListener("click", function () {
         try {
-          const parsed = JSON.parse(document.getElementById("jsonBox").value);
-          const base = makeDefaultData();
-          const mergedParts = {};
-          PARTS.forEach(function (p) { mergedParts[p] = { volume: 0 }; });
-          if (parsed.parts) {
-            Object.keys(parsed.parts).forEach(function (k) {
-              const target = normalizePart(k);
-              if (mergedParts[target]) mergedParts[target].volume += Number(parsed.parts[k].volume) || 0;
-            });
-          }
-          state = {
-            activeGymId: parsed.activeGymId || base.activeGymId,
-            parts: mergedParts,
-            gyms: Array.isArray(parsed.gyms) && parsed.gyms.length ? parsed.gyms : base.gyms,
-            history: Array.isArray(parsed.history) ? parsed.history : []
-          };
+          state = normalizeState(JSON.parse(document.getElementById("jsonBox").value));
           saveState();
           renderGymsSelect();
           renderParts();
           renderCalendar();
           renderMachines();
+          renderSavedMenusUI();
           renderHistory();
           generateMenu();
           showToast("復元しました");
@@ -1277,6 +1605,7 @@
       renderParts();
       renderCalendar();
       renderMachines();
+      renderSavedMenusUI();
       renderHistory();
       generateMenu();
     })();
