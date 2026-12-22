@@ -110,6 +110,15 @@
       width: 100%;
     }
 
+    .btn-add-one {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px dashed var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+      margin: 6px 0 12px;
+    }
+
     .btn-danger {
       background: rgba(251, 113, 133, 0.16);
       border: 1px solid rgba(251, 113, 133, 0.45);
@@ -117,7 +126,26 @@
       font-weight: 700;
     }
 
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
     .btn-ghost { background: rgba(255, 255, 255, 0.05); }
+
+    .decay-banner {
+      display: none;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #ffe4e6;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
 
     .tabs {
       display: flex;
@@ -268,6 +296,18 @@
       margin-top: 2px;
     }
 
+    .decay-tag {
+      display: inline-block;
+      background: rgba(251, 113, 133, 0.2);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
     .sub-parts-grid {
       display: flex;
       flex-wrap: wrap;
@@ -355,6 +395,7 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .stats-bar {
@@ -500,6 +541,7 @@
 <body>
   <div class="app">
     <div id="errBox"></div>
+    <div id="decayBanner" class="decay-banner"></div>
 
     <header>
       <div class="brand">
@@ -510,7 +552,7 @@
         </div>
         <div>
           <h1>GYM RPG</h1>
-          <p>12部位育成・カスタムメニュー・振り返り登録・JSON復元</p>
+          <p>12部位育成・＋1種目追加・筋力低下システム</p>
         </div>
       </div>
       <div class="toolbar">
@@ -537,6 +579,9 @@
           <span class="muted" id="volumePreview">予定総ボリューム: 0 kg</span>
         </div>
         <div id="questList"></div>
+
+        <!-- ワンタップで種目を1つずつ追加 -->
+        <button class="btn-add-one" id="addOneQuestBtn" type="button">＋ メニューを1つ追加する</button>
 
         <!-- 振り返り（過去日）登録 -->
         <div class="date-bar">
@@ -720,6 +765,13 @@
         return y + "-" + m + "-" + day;
       }
 
+      function daysBetween(dateKeyA, dateKeyB) {
+        if (!dateKeyA || !dateKeyB) return 0;
+        const a = new Date(dateKeyA + "T00:00:00");
+        const b = new Date(dateKeyB + "T00:00:00");
+        return Math.floor((b - a) / (1000 * 60 * 60 * 24));
+      }
+
       function calc1RM(weight, reps) {
         const w = Number(weight) || 0;
         const r = Number(reps) || 0;
@@ -730,9 +782,11 @@
 
       function makeDefaultData() {
         const parts = {};
-        PARTS.forEach(function (p) { parts[p] = { volume: 0 }; });
+        const today = getDateKey(new Date());
+        PARTS.forEach(function (p) { parts[p] = { volume: 0, lastTrained: today }; });
         return {
           activeGymId: "gym-1",
+          lastDecayCheck: today,
           parts: parts,
           gyms: [
             {
@@ -755,14 +809,18 @@
 
       function normalizeState(parsed) {
         const base = makeDefaultData();
+        const today = getDateKey(new Date());
         const mergedParts = {};
-        PARTS.forEach(function (p) { mergedParts[p] = { volume: 0 }; });
+        PARTS.forEach(function (p) { mergedParts[p] = { volume: 0, lastTrained: today }; });
 
         if (parsed && parsed.parts) {
           Object.keys(parsed.parts).forEach(function (k) {
             const target = normalizePart(k);
             if (mergedParts[target]) {
               mergedParts[target].volume += Number(parsed.parts[k].volume) || 0;
+              if (parsed.parts[k].lastTrained) {
+                mergedParts[target].lastTrained = parsed.parts[k].lastTrained;
+              }
             }
           });
         }
@@ -778,6 +836,7 @@
 
         return {
           activeGymId: (parsed && parsed.activeGymId) || base.activeGymId,
+          lastDecayCheck: (parsed && parsed.lastDecayCheck) || today,
           parts: mergedParts,
           gyms: gyms,
           savedMenus: parsed && Array.isArray(parsed.savedMenus) ? parsed.savedMenus : [],
@@ -804,12 +863,12 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 3000);
       }
 
       function calcLevel(volume) {
         const step = 1000;
-        const v = Math.round(Number(volume) || 0);
+        const v = Math.max(0, Math.round(Number(volume) || 0));
         const lv = Math.floor(v / step) + 1;
         const current = v % step;
         return { lv: lv, current: current, need: step, pct: Math.round((current / step) * 100) };
@@ -820,6 +879,52 @@
       let calDate = new Date();
       let editingMachineId = null;
       let editingMenuId = null;
+      let decayedInfo = {}; // { 部位名: 減少量 }
+
+      // アプリを開いた日付による筋力低下チェック
+      function applyMuscleDecay() {
+        const today = getDateKey(new Date());
+        const lastCheck = state.lastDecayCheck || today;
+        const daysSinceCheck = daysBetween(lastCheck, today);
+
+        if (daysSinceCheck <= 0) return;
+
+        const messages = [];
+        PARTS.forEach(function (part) {
+          const pData = state.parts[part];
+          if (!pData || pData.volume <= 0) return;
+
+          const lastTrained = pData.lastTrained || lastCheck;
+          const restDays = daysBetween(lastTrained, today);
+
+          // 3日以上休んだら1日あたり3%（最大20%減まで）筋力低下
+          if (restDays >= 3) {
+            const penaltyDays = Math.min(daysSinceCheck, restDays - 2);
+            if (penaltyDays > 0) {
+              const rate = Math.min(0.20, penaltyDays * 0.03);
+              const loss = Math.round(pData.volume * rate);
+              if (loss > 0) {
+                pData.volume = Math.max(0, pData.volume - loss);
+                decayedInfo[part] = loss;
+                messages.push(part + " -" + loss.toLocaleString() + "kg");
+              }
+            }
+          }
+        });
+
+        state.lastDecayCheck = today;
+        saveState();
+
+        if (messages.length > 0) {
+          const banner = document.getElementById("decayBanner");
+          banner.style.display = "block";
+          banner.innerHTML =
+            "<strong>⚠️ 休養しすぎで筋力低下が発生しました！</strong><br>" +
+            "3日以上トレーニングが空いた部位の総ボリュームが減少しました：<br>" +
+            messages.join(" / ");
+          showToast("筋力低下: " + messages.length + "部位が減少しました");
+        }
+      }
 
       function getActiveGym() {
         return state.gyms.find(function (g) { return g.id === state.activeGymId; }) || state.gyms[0];
@@ -889,6 +994,37 @@
         });
         currentMenu = machinesToMenuItems(pool.slice(0, 4));
         renderQuest();
+      }
+
+      // ボタン1つで今日のメニューを1種目追加
+      function addOneQuestItem() {
+        const gym = getActiveGym();
+        const machines = (gym && gym.machines ? gym.machines : []).slice();
+        if (!machines.length) {
+          showToast("先に「ジム・マシン」タブでマシンを追加してください");
+          return;
+        }
+        const existingIds = currentMenu.map(function (x) { return x.machineId; });
+        const candidates = machines.filter(function (m) {
+          return existingIds.indexOf(m.id) < 0;
+        });
+
+        let picked = null;
+        if (candidates.length > 0) {
+          candidates.sort(function (a, b) {
+            const lvA = calcLevel((state.parts[a.part] && state.parts[a.part].volume) || 0).lv;
+            const lvB = calcLevel((state.parts[b.part] && state.parts[b.part].volume) || 0).lv;
+            return lvA !== lvB ? lvA - lvB : Math.random() - 0.5;
+          });
+          picked = candidates[0];
+        } else {
+          // 全マシン入っている場合はランダムで1つ重複追加
+          picked = machines[Math.floor(Math.random() * machines.length)];
+        }
+
+        currentMenu.push(machinesToMenuItems([picked])[0]);
+        renderQuest();
+        showToast("追加: " + picked.name + " (" + picked.part + ")");
       }
 
       function loadSavedMenuById(menuId) {
@@ -1004,7 +1140,7 @@
       function renderQuest() {
         const wrap = document.getElementById("questList");
         if (!currentMenu.length) {
-          wrap.innerHTML = '<p class="muted">マシン未登録です。「ジム・マシン」タブから追加してください。</p>';
+          wrap.innerHTML = '<p class="muted">メニューが空です。「＋ メニューを1つ追加する」を押してね。</p>';
           updateVolumePreview();
           return;
         }
@@ -1035,7 +1171,10 @@
                   '<span class="part-icon">' + meta.icon + '</span>' +
                   '<div><strong>' + item.name + '</strong><br><span class="main-tag">メイン: ' + item.part + '</span>' + subHtml + '</div>' +
                 '</div>' +
-                '<span class="rm-pill" id="rm-' + mi + '">推定1RM: ' + todayMax1RM + ' kg</span>' +
+                '<div class="btn-group">' +
+                  '<span class="rm-pill" id="rm-' + mi + '">推定1RM: ' + todayMax1RM + ' kg</span>' +
+                  '<button type="button" class="btn-ghost btn-sm" data-rm-mi="' + mi + '">外す</button>' +
+                '</div>' +
               '</div>' +
               '<div class="sets">' + setHtml + '</div>' +
             '</div>'
@@ -1063,6 +1202,14 @@
             const mi = Number(btn.dataset.doneMi);
             const si = Number(btn.dataset.doneSi);
             currentMenu[mi].sets[si].done = !currentMenu[mi].sets[si].done;
+            renderQuest();
+          });
+        });
+
+        wrap.querySelectorAll("button[data-rm-mi]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const mi = Number(btn.dataset.rmMi);
+            currentMenu.splice(mi, 1);
             renderQuest();
           });
         });
@@ -1127,15 +1274,22 @@
           return;
         }
 
+        const chosenKey = document.getElementById("workoutDateInput").value || getDateKey(new Date());
+
         Object.keys(partVols).forEach(function (p) {
-          if (state.parts[p]) state.parts[p].volume += partVols[p];
+          if (state.parts[p]) {
+            state.parts[p].volume += partVols[p];
+            if (!state.parts[p].lastTrained || chosenKey >= state.parts[p].lastTrained) {
+              state.parts[p].lastTrained = chosenKey;
+            }
+            delete decayedInfo[p];
+          }
         });
 
         const leveledUp = PARTS.filter(function (p) {
           return calcLevel(state.parts[p].volume).lv > beforeLv[p];
         });
 
-        const chosenKey = document.getElementById("workoutDateInput").value || getDateKey(new Date());
         const now = new Date();
         const isToday = chosenKey === getDateKey(now);
         const displayDate = isToday ? now.toLocaleString("ja-JP") : (chosenKey.replace(/-/g, "/") + " (振り返り登録)");
@@ -1151,6 +1305,10 @@
           return (b.dateKey || "").localeCompare(a.dateKey || "");
         });
         state.history = state.history.slice(0, 300);
+
+        if (Object.keys(decayedInfo).length === 0) {
+          document.getElementById("decayBanner").style.display = "none";
+        }
 
         saveState();
         renderParts();
@@ -1236,18 +1394,28 @@
       function renderParts() {
         renderRadarChart();
         renderBodyMap();
+        const today = getDateKey(new Date());
         document.getElementById("partsGrid").innerHTML = PARTS.map(function (part) {
           const meta = PART_META[part];
-          const vol = Math.round((state.parts[part] && state.parts[part].volume) || 0);
+          const pData = state.parts[part] || { volume: 0, lastTrained: today };
+          const vol = Math.round(pData.volume || 0);
           const info = calcLevel(vol);
+          const restDays = daysBetween(pData.lastTrained || today, today);
+          const decayHtml = decayedInfo[part]
+            ? '<span class="decay-tag">-' + decayedInfo[part].toLocaleString() + 'kg</span>'
+            : '';
+          const restText = restDays >= 3
+            ? '<span style="color:#fda4af;">最終: ' + restDays + '日前（低下中）</span>'
+            : '最終: ' + (restDays === 0 ? '今日' : restDays + '日前');
+
           return (
             '<div class="card">' +
               '<div class="part-top">' +
-                '<div class="part-name-wrap"><span class="part-icon">' + meta.icon + '</span><strong>' + part + '</strong></div>' +
+                '<div class="part-name-wrap"><span class="part-icon">' + meta.icon + '</span><strong>' + part + '</strong>' + decayHtml + '</div>' +
                 '<span class="lv-badge">Lv.' + info.lv + '</span>' +
               '</div>' +
               '<div class="bar"><div style="width:' + info.pct + '%;background:' + meta.color + '"></div></div>' +
-              '<div class="muted">総ボリューム: ' + vol.toLocaleString() + " kg（次Lvまで " + (info.need - info.current) + " kg）</div>" +
+              '<div class="muted">総ボリューム: ' + vol.toLocaleString() + ' kg（次Lvまで ' + (info.need - info.current) + ' kg）<br>' + restText + '</div>' +
             '</div>'
           );
         }).join("");
@@ -1424,6 +1592,7 @@
         if (e.target.value) loadSavedMenuById(e.target.value);
       });
       document.getElementById("newMenuBtn").addEventListener("click", generateMenu);
+      document.getElementById("addOneQuestBtn").addEventListener("click", addOneQuestItem);
       document.getElementById("completeBtn").addEventListener("click", completeWorkout);
 
       document.getElementById("prevMonthBtn").addEventListener("click", function () {
@@ -1538,7 +1707,6 @@
 
       document.getElementById("cancelMenuEditBtn").addEventListener("click", resetMenuForm);
 
-      // JSONファイル保存（ダウンロード）
       document.getElementById("downloadJsonBtn").addEventListener("click", function () {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -1552,7 +1720,6 @@
         showToast("JSONファイルを保存しました");
       });
 
-      // JSONファイル読み込み（復元）
       document.getElementById("jsonFileInput").addEventListener("change", function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1600,6 +1767,7 @@
         }
       });
 
+      applyMuscleDecay();
       populatePartControls();
       renderGymsSelect();
       renderParts();
